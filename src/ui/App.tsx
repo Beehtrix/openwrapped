@@ -13,7 +13,7 @@ export default function App() {
   const { wraps, error, busy, addFiles } = useWraps(vendors, year)
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (wraps.length) results.current?.scrollIntoView?.({ block: 'start' })
+    if (wraps.length) results.current?.scrollIntoView({ block: 'start' })
   }, [wraps])
   return (
     <>

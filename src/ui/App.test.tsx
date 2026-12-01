@@ -2,11 +2,18 @@
 import axe from 'axe-core'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
 
+let scrolledTo: Element[] = []
+beforeEach(() => {
+  scrolledTo = []
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolledTo.push(this)
+  }
+})
 afterEach(cleanup)
 
 test('dropping a Netflix export shows its wrap', async () => {
@@ -29,6 +36,14 @@ test('dropping a Netflix export shows its wrap', async () => {
     ['Late-night sessions', '1', 'Started between midnight and 4am'],
     ['Favorite device', 'Apple TV', undefined],
   ])
+})
+
+test('the page brings the results into view after a load', async () => {
+  render(<App />)
+  expect(scrolledTo).toEqual([])
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(scrolledTo.some((el) => el.contains(heading))).toBe(true)
 })
 
 test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
