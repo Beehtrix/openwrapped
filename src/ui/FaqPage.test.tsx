@@ -91,6 +91,7 @@ test('the GitHub answer says only public activity counts and why commits can dif
   expect(answer).toMatch(/only public activity/i)
   expect(answer).toMatch(/contribution graph/)
   expect(answer).toMatch(/every fork or mirror/)
+  expect(answer).toMatch(/one or two lookups a minute/)
   expect(answer).toMatch(/latest 500/)
 })
 

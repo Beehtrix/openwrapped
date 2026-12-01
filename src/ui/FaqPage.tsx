@@ -61,8 +61,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
           from your latest 500.
         </p>
         <p>
-          GitHub allows signed-out visitors a few lookups a minute. If you hit the limit, wait a
-          minute and try again.
+          GitHub allows signed-out visitors 10 searches a minute, and a lookup uses 4 to 8, so
+          that's one or two lookups a minute. If you hit the limit, wait a minute and try again.
         </p>
       </>
     ),
