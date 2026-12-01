@@ -10,15 +10,15 @@ const problems = {
 
 export function HandleForm({
   busy,
-  error,
+  lookupError,
   onHandle,
 }: {
   busy: boolean
-  error: string
+  lookupError: string
   onHandle: (handle: Handle) => void
 }) {
   const [shown, setShown] = useState<keyof typeof problems | 'lookup'>()
-  const message = shown === 'lookup' ? error : shown && problems[shown]
+  const message = shown === 'lookup' ? lookupError : shown && problems[shown]
   const id = useId()
   const messageLine = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
