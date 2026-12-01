@@ -30,12 +30,12 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 ## Measured, not yet enforced
 
-| Metric | Today (after job 003, index page; before job 003 in brackets) | Direction |
+| Metric | Today (after jobs 004 and 003; main @ 1285ec7 in brackets) | Direction |
 |---|---|---|
-| JS bundle, gzip | 147.1 kB across the index page's bundled chunks; FAQ and privacy pages 71.1 kB and 71.2 kB. Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule (145.9 kB) | must not grow by more than 2 kB without a reason in the PR |
+| JS bundle, gzip | 147.1 kB across the index page's bundled chunks (146.1 kB); FAQ and privacy pages 71.1 kB and 71.2 kB (no such pages). Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule | must not grow by more than 2 kB without a reason in the PR |
 | CSS bundle, gzip | 4.2 kB (3.9 kB) | report in the PR when it changes |
 | Display font | one self-hosted variable family, latin subset 29.7 kB woff2, `font-display: swap` | no remote fonts (CSP); a second family needs a reason in the PR |
-| Test count | 70 (37) | must not fall |
+| Test count | 82 (49) | must not fall |
 
 ## Not enforced (and why)
 
