@@ -34,14 +34,9 @@ function rideSlides(rows: Row[], year: number): Slide[] {
 }
 
 function eatsSlides(rows: Row[], year: number): Slide[] {
+  const completed = rows.filter((r) => r.Order_Status === 'completed' && parseLocal(r.Request_Time_Local).getFullYear() === year)
   // One row per item; Order_Price repeats on each, so keep one row per order.
-  const orders = [
-    ...new Map(
-      rows
-        .filter((r) => r.Order_Status === 'completed' && parseLocal(r.Request_Time_Local).getFullYear() === year)
-        .map((r) => [r.Order_UUID, r]),
-    ).values(),
-  ]
+  const orders = [...new Map(completed.map((r) => [r.Order_UUID, r])).values()]
   if (!orders.length) return []
   const spent = orders.reduce((s, r) => s + num(r.Order_Price), 0)
   return [{ kind: 'stat', title: 'Uber Eats orders', value: orders.length, detail: `${money(spent, orders[0]?.Currency)} on Eats` }]
