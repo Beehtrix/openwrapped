@@ -15,4 +15,6 @@ export const ranking = (title: string, items: string[], unit: string): RankingSl
 
 export const lateNight = (dates: Date[]) => dates.filter((d) => d.getHours() < 4).length
 
-export const busiestMonth = (dates: Date[]) => top(dates.map((d) => d.toLocaleString('en', { month: 'long' })), 1)[0]?.[0] ?? ''
+export const mostCommon = (items: string[]) => top(items, 1)[0]?.[0] ?? ''
+
+export const busiestMonth = (dates: Date[]) => mostCommon(dates.map((d) => d.toLocaleString('en', { month: 'long' })))

@@ -1,6 +1,6 @@
 import type { Vendor } from '../domain'
 import { csv } from '../ingest/csv'
-import { lateNight, ranking, top } from '../ingest/stats'
+import { lateNight, mostCommon, ranking } from '../ingest/stats'
 
 const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(part), 0)
 
@@ -23,7 +23,7 @@ export const netflix: Vendor = {
       { kind: 'stat', title: 'Hours watched', value: Math.round(hours), detail: `${rows.length.toLocaleString()} viewing sessions` },
       ranking('Top shows', shows, 'sessions'),
       { kind: 'stat', title: 'Late-night sessions', value: lateNight(rows.map((r) => r.at)), detail: 'Started between midnight and 4am' },
-      { kind: 'stat', title: 'Favorite device', value: top(rows.map((r) => r['Device Type'] ?? ''), 1)[0]?.[0] ?? '' },
+      { kind: 'stat', title: 'Favorite device', value: mostCommon(rows.map((r) => r['Device Type'] ?? '')) },
     ]
   },
 }
