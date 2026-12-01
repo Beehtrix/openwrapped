@@ -29,36 +29,39 @@ export function VideoStudio({ vendor, year, slides }: { vendor: string; year: nu
     <div className="video">
       <canvas ref={canvas} width={format.w} height={format.h} aria-label={`${vendor} ${year} video preview`} />
       <div className="controls">
-        <label>
-          Template{' '}
+        <label className="field">
+          <span>Template</span>
           <select value={template.name} onChange={(e) => setTemplate(templates.find((t) => t.name === e.target.value) ?? template)} disabled={busy}>
             {templates.map((t) => <option key={t.name}>{t.name}</option>)}
           </select>
         </label>
-        <label>
-          Size{' '}
+        <label className="field">
+          <span>Size</span>
           <select value={format.name} onChange={(e) => setFormat(formats.find((f) => f.name === e.target.value) ?? format)} disabled={busy}>
             {formats.map((f) => <option key={f.name}>{f.name}</option>)}
           </select>
         </label>
-        <label>
-          Soundtrack (optional){' '}
-          <input type="file" accept="audio/*" onChange={(e) => soundtrack.load(e.target.files?.[0])} disabled={busy} />
+        <label className="field file">
+          <span>Soundtrack (optional)</span>
+          <input className="visually-hidden" type="file" accept="audio/*" onChange={(e) => soundtrack.load(e.target.files?.[0])} disabled={busy} />
+          <span className="button secondary">Choose audio</span>
         </label>
         {soundtrack.audio && (
-          <button onClick={soundtrack.remove} disabled={busy}>
+          <button className="button secondary" onClick={soundtrack.remove} disabled={busy}>
             Remove {soundtrack.audio.name}
           </button>
         )}
-        <button onClick={toggle} disabled={busy}>
-          {playing ? 'Pause' : 'Play'}
-        </button>
-        <button onClick={onExport} disabled={busy}>
-          {busy ? 'Exporting…' : 'Export MP4'}
-        </button>
+        <div className="actions">
+          <button className="button secondary" onClick={toggle} disabled={busy}>
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button className="button primary" onClick={onExport} disabled={busy}>
+            {busy ? 'Exporting…' : 'Export MP4'}
+          </button>
+        </div>
         {busy && <progress value={progress} aria-label="Export progress" />}
+        {error && <p role="alert" className="callout callout-error">{error}</p>}
       </div>
-      {error && <p role="alert" className="error">{error}</p>}
     </div>
   )
 }
