@@ -1,0 +1,58 @@
+:root {
+  --bg: #0f0d1a;
+  --fg: #f4f1ff;
+  --muted: #a39fbf;
+  --card: linear-gradient(135deg, #5b2be0, #e0337a);
+  --line: #3a3558;
+  --error: #ff8a8a;
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+.muted { color: var(--muted); }
+.error { color: var(--error); }
+
+.drop {
+  display: block;
+  margin: 24px 0 16px;
+  padding: 48px 16px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.drop:focus-within { outline: 2px solid var(--fg); }
+.drop input {
+  display: block;
+  margin: 16px auto 0;
+}
+
+.slides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.slide {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+}
+.slide h3 { margin: 0; font-size: 0.9rem; font-weight: 500; opacity: 0.85; }
+.slide .value { margin: 8px 0; font-size: 2rem; font-weight: 800; overflow-wrap: anywhere; }
+.slide .detail { margin: 0; white-space: pre-line; font-size: 0.85rem; opacity: 0.9; }
+
+dt { font-weight: 600; margin-top: 12px; }
+dd { margin: 4px 0 0; color: var(--muted); }
