@@ -638,6 +638,17 @@ test('a lookup error is scrolled into view, since the form can sit at the fold',
   expect(scrolledTo).toContain(alert)
 })
 
+test('a failed lookup after a good one keeps the earlier GitHub wrap and shows the error', async () => {
+  stubGithub()
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByText('octocat/Hello-World')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named nobody-here.')
+  expect(screen.getByText('octocat/Hello-World')).toBeTruthy()
+})
+
 test('typing after a lookup error hides it until the next submit', async () => {
   stubGithub({ userStatus: 422 })
   render(<App />)
@@ -761,8 +772,10 @@ test('a lookup sends the handle only to GitHub and leaves the page address alone
   render(<App />)
   const address = location.href
   const title = document.title
+  const stored = [localStorage.length, sessionStorage.length]
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
+  expect([localStorage.length, sessionStorage.length]).toEqual(stored)
   expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
   // Umami reads only the page's address and title, so neither may carry the handle.
   expect(location.href).toBe(address)

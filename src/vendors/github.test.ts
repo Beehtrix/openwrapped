@@ -1,5 +1,6 @@
-import { assert, expect, test } from 'vitest'
+import { assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '../csp'
 import type { Slide } from '../domain'
 import { type Activity, fetchGithub, githubSlides, parseHandle } from './github'
 
@@ -392,4 +393,38 @@ test('an organization handle says so and spends no search requests', async () =>
     "github is an organization. Type a person's GitHub handle.",
   )
   expect(calls).toHaveLength(1)
+})
+
+test('a request GitHub never answers gives up after 15 seconds and says GitHub could not be reached', async () => {
+  const timeout = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockReturnValue(AbortSignal.abort(new DOMException('timed out', 'TimeoutError')))
+  try {
+    // Answers only by rejecting when its signal aborts, as fetch does.
+    const get = (_: string, init: RequestInit) =>
+      new Promise<Response>((_, reject) => {
+        if (init.signal?.aborted) reject(init.signal.reason)
+        init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+      })
+    await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+      "Couldn't reach GitHub.",
+    )
+    expect(timeout).toHaveBeenCalledWith(15_000)
+  } finally {
+    timeout.mockRestore()
+  }
+})
+
+test("every URL a lookup requests is allowed by the build's connect-src", async () => {
+  const page = { total: 1234, items: fullPage() }
+  const { get, calls } = github([page, page, page, page, page])
+  await fetchGithub(handle('octocat'), 2026, get)
+  const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined))?.[1] ?? '').split(' ')
+  // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
+  const allowed = (url: string) => {
+    const bare = url.split('?')[0] ?? url
+    return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
+  }
+  expect(calls).toHaveLength(8)
+  expect(calls.map((c) => c.url).filter((u) => !allowed(u))).toEqual([])
 })
