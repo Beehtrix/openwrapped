@@ -2,7 +2,7 @@ import type { ByKind, RankingSlide, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
 import type { Template } from './templates'
-import { type Scene, sceneAt, type Scenes } from './timeline'
+import { type Scene, type Scenes, sceneAt } from './timeline'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
@@ -233,7 +233,9 @@ function drawHeadline(
   ctx.scale(k, k)
   ctx.font = `800 ${size}px ${tpl.font}`
   ctx.globalAlpha = ease(pop / 0.5) * fadeOut
-  lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW))
+  lines.forEach((l, i) => {
+    ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW)
+  })
   ctx.restore()
 }
 

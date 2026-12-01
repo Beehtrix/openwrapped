@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { errorMessage } from '../errorMessage'
-import { exportMp4, type ExportOptions } from './encode'
+import { type ExportOptions, exportMp4 } from './encode'
 
 export function useExport(setError: (message: string) => void) {
   const [progress, setProgress] = useState<number | null>(null)

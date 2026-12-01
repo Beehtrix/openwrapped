@@ -87,15 +87,20 @@ export function VideoStudio({
           <span className="button secondary">Choose audio</span>
         </label>
         {soundtrack.audio && (
-          <button className="button secondary" onClick={soundtrack.remove} disabled={busy}>
+          <button
+            type="button"
+            className="button secondary"
+            onClick={soundtrack.remove}
+            disabled={busy}
+          >
             Remove {soundtrack.audio.name}
           </button>
         )}
         <div className="actions">
-          <button className="button secondary" onClick={toggle} disabled={busy}>
+          <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
             {playing ? 'Pause' : 'Play'}
           </button>
-          <button className="button primary" onClick={onExport} disabled={busy}>
+          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
             {busy ? 'Exporting…' : 'Export MP4'}
           </button>
         </div>
