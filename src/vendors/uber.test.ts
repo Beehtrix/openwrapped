@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Slide } from '../domain'
-import { headline, uberTrips, uberTripsCsv } from './fixtures'
+import { headline, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
 import { uber } from './uber'
 
 const detail = (s: Slide[], t: string) => {
@@ -16,6 +16,20 @@ test('uber counts completed rides in the year from the lifetime trips file', () 
   expect(headline(s, 'Miles traveled')).toBe('10')
   expect(headline(s, 'Top cities')).toBe('San Francisco')
   expect(headline(s, 'Late-night rides')).toBe('1')
+})
+
+test('uber counts completed Eats orders once each from the order details file', () => {
+  const s = uber.wrap({ 'Uber Data/Eats/eats_order_details-0.csv': uberEatsCsv }, 2026)
+  expect(s.map((slide) => slide.title)).toEqual(['Uber Eats orders'])
+  expect(headline(s, 'Uber Eats orders')).toBe('2')
+  expect(detail(s, 'Uber Eats orders')).toContain('45.50')
+})
+
+test('uber shows rides and Eats orders when given both files', () => {
+  const s = uber.wrap({ 'rider_lifetime_trips-0.csv': uberTripsCsv, 'eats_order_details-0.csv': uberEatsCsv }, 2026)
+  expect(s.map((slide) => slide.title)).toEqual(['Rides taken', 'Miles traveled', 'Top cities', 'Late-night rides', 'Uber Eats orders'])
+  expect(headline(s, 'Rides taken')).toBe('3')
+  expect(headline(s, 'Uber Eats orders')).toBe('2')
 })
 
 test('uber returns no slides for a year without rides', () => {

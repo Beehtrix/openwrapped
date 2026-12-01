@@ -32,6 +32,20 @@ export const uberTripsCsv = uberTrips([
   { city_name: 'San Francisco', currency_code: 'USD', flow: 'UberX', product_type_name: 'uberX', status: 'completed', request_timestamp_local: '2025-06-01 19:00:00', begintrip_timestamp_local: '2025-06-01 19:05:00', trip_distance_miles: '9', original_fare_local: '40.00' },
 ])
 
+// The real header line of Uber's Eats/eats_order_details-N.csv (one row per item); every row is synthetic.
+const uberEatsHeader =
+  'City_Name,Restaurant_Name,Request_Time_Local,Final_Delivery_Time_Local,Order_Status,Item_Name,Item_quantity,Customizations,Customization_Cost_Local,Special_Instructions,Item_Price,Order_Price,Currency,Order_UUID,Device_Type,Create_Timestamp,original_item_uuid,eater_cart_sku_unit_price_local,sku_cost_local,Sku_Price_Local,Sku_Price_Usd,Fulfillment_Type,Processed_Date,Customization_Details'
+
+// 2026 has two completed orders (a 3-item one at $30.00 and a 1-item one at $15.50) for $45.50.
+export const uberEatsCsv = csvOf(uberEatsHeader, [
+  { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Burrito', Item_quantity: '1', Item_Price: '12.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
+  { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Tacos', Item_quantity: '2', Item_Price: '14.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
+  { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Horchata', Item_quantity: '1', Item_Price: '4.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
+  { Restaurant_Name: 'Noodle Bar', Request_Time_Local: '2026-03-05 12:00:00', Order_Status: 'failed', Item_Name: 'Ramen', Item_quantity: '1', Item_Price: '12.00', Order_Price: '12.00', Currency: 'USD', Order_UUID: 'order-b' },
+  { Restaurant_Name: 'Noodle Bar', Request_Time_Local: '2026-04-01 23:30:00', Order_Status: 'completed', Item_Name: 'Pho', Item_quantity: '1', Item_Price: '15.50', Order_Price: '15.50', Currency: 'USD', Order_UUID: 'order-c' },
+  { Restaurant_Name: 'Noodle Bar', Request_Time_Local: '2025-12-31 20:00:00', Order_Status: 'completed', Item_Name: 'Pho', Item_quantity: '1', Item_Price: '99.00', Order_Price: '99.00', Currency: 'USD', Order_UUID: 'order-d' },
+])
+
 export function headline(slides: Slide[], title: string) {
   const slide = slides.find((s) => s.title === title)
   if (slide?.kind === 'stat') return formatStat(slide)
