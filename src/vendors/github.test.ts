@@ -354,3 +354,14 @@ test('an answer that is not JSON is reported as unreadable, not as a parser erro
     "GitHub sent an answer this page can't read.",
   )
 })
+
+test('an organization handle says so and spends no search requests', async () => {
+  const { get, calls } = stubFetch(() => ({
+    status: 200,
+    body: { login: 'github', id: 9919, type: 'Organization' },
+  }))
+  await expect(fetchGithub(handle('github'), 2026, get)).rejects.toThrow(
+    "github is an organization. Type a person's GitHub handle.",
+  )
+  expect(calls).toHaveLength(1)
+})

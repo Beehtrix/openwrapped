@@ -135,6 +135,8 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
   const user = await json(`/users/${encodeURIComponent(handle)}`)
   const login = parseHandle(isRecord(user) && typeof user.login === 'string' ? user.login : '')
   if (!login) throw unreadable()
+  if (isRecord(user) && user.type === 'Organization')
+    throw new Error(`${login} is an organization. Type a person's GitHub handle.`)
   const author = `author:${encodeURIComponent(login)}`
   const range = `${year}-01-01..${year}-12-31`
 
