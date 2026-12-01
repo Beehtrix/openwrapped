@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, expect, test } from 'vitest'
+import { vendors } from '../vendors'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
 
@@ -55,6 +56,14 @@ test('the example slides in the hero are not mistaken for a real wrap', () => {
   expect(screen.getByText(/example slides/i)).toBeTruthy()
   expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
   expect(screen.queryAllByRole('article')).toEqual([])
+})
+
+test('the header link leads to export steps for every supported service', () => {
+  render(<App />)
+  const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')!
+  const guide = document.querySelector<HTMLElement>(href)!
+  expect(within(guide).getAllByRole('listitem').length).toBeGreaterThan(vendors.length)
+  for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
 })
 
 test('dragging files over the drop zone shows it is ready to take them', () => {

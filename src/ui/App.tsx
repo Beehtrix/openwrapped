@@ -48,6 +48,14 @@ export default function App() {
         </div>
         <ExportGuide vendors={vendors} />
       </main>
+      <footer className="site-footer">
+        <div>
+          <p className="footer-mark">OpenWrapped</p>
+          <p>Your files are read in this browser tab and never leave your device. No accounts, no cookies, no analytics.</p>
+          <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))}.</p>
+          <p>Open source under the MIT license.</p>
+        </div>
+      </footer>
     </>
   )
 }
