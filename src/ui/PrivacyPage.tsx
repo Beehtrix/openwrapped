@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { doNotTrack, optedOut, setOptedOut, validId } from '../analytics'
+import { doNotTrack, optedOut, trySaveOptOut, validId } from '../analytics'
 import { vendors } from '../vendors'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
@@ -10,7 +10,7 @@ function OptOut() {
   const [saved, setSaved] = useState(true)
   if (doNotTrack()) return <p>Your browser sends Do Not Track, so your visits are never counted. There is nothing to switch.</p>
   const toggle = (count: boolean) => {
-    setSaved(setOptedOut(!count))
+    setSaved(trySaveOptOut(!count))
     setOut(!count)
   }
   return (

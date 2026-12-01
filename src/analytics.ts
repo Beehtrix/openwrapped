@@ -14,7 +14,7 @@ export function optedOut() {
   }
 }
 
-export function setOptedOut(out: boolean) {
+export function trySaveOptOut(out: boolean) {
   try {
     if (out) localStorage.setItem(OPT_OUT, '1')
     else localStorage.removeItem(OPT_OUT)

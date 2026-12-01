@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { count, optedOut, setOptedOut, validId } from './analytics'
+import { count, optedOut, trySaveOptOut, validId } from './analytics'
 
 const ID = '00000000-0000-4000-8000-000000000000'
 const trackers = () => document.querySelectorAll<HTMLScriptElement>('script[data-website-id]')
@@ -42,13 +42,13 @@ test('without a valid website ID nothing is counted', () => {
 
 test("an opted-out visitor is not counted until they opt back in, using Umami's own flag", () => {
   expect(optedOut()).toBe(false)
-  setOptedOut(true)
+  trySaveOptOut(true)
   expect(localStorage.getItem('umami.disabled')).toBeTruthy()
   expect(optedOut()).toBe(true)
   count(ID)
   expect(trackers()).toHaveLength(0)
 
-  setOptedOut(false)
+  trySaveOptOut(false)
   expect(optedOut()).toBe(false)
   count(ID)
   expect(trackers()).toHaveLength(1)
@@ -68,10 +68,10 @@ test('storage that throws reads as not opted out and reports the failed save', (
     throw new DOMException('blocked', 'SecurityError')
   })
   expect(optedOut()).toBe(false)
-  expect(setOptedOut(true)).toBe(false)
+  expect(trySaveOptOut(true)).toBe(false)
 })
 
 test('a saved opt-out reports success', () => {
-  expect(setOptedOut(true)).toBe(true)
-  expect(setOptedOut(false)).toBe(true)
+  expect(trySaveOptOut(true)).toBe(true)
+  expect(trySaveOptOut(false)).toBe(true)
 })
