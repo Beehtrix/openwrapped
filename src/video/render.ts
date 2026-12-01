@@ -39,17 +39,7 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
   const maxW = w * 0.84
   return (ctx, t) => {
     tpl.background(ctx, t, w, h)
-
-    const gap = 8 * unit
-    const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
-    ctx.fillStyle = tpl.fg
-    scenes.forEach((sc, i) => {
-      const x = 40 * unit + i * (barW + gap)
-      ctx.globalAlpha = 0.3
-      ctx.fillRect(x, 40 * unit, barW, 6 * unit)
-      ctx.globalAlpha = 1
-      ctx.fillRect(x, 40 * unit, barW * clamp((t - sc.start) / sc.duration), 6 * unit)
-    })
+    drawProgressBars(ctx, scenes, t, tpl.fg, w, unit)
 
     const s = sceneAt(scenes, t)
     const sceneTime = t - s.start
@@ -67,17 +57,35 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
   }
 }
 
-function drawHeadline(ctx: Ctx, { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame, value: string, detail: string[], countUp?: (p: number) => string) {
-  let size = 200 * unit
-  let lines: string[]
-  for (;; size *= 0.9) {
-    ctx.font = `800 ${size}px ${tpl.font}`
-    lines = wrapText(ctx, value, maxW)
-    if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * unit) break
+function drawProgressBars(ctx: Ctx, scenes: Scenes, t: number, color: string, w: number, unit: number) {
+  const gap = 8 * unit
+  const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
+  ctx.fillStyle = color
+  scenes.forEach((sc, i) => {
+    const x = 40 * unit + i * (barW + gap)
+    ctx.globalAlpha = 0.3
+    ctx.fillRect(x, 40 * unit, barW, 6 * unit)
+    ctx.globalAlpha = 1
+    ctx.fillRect(x, 40 * unit, barW * clamp((t - sc.start) / sc.duration), 6 * unit)
+  })
+}
+
+function fitHeadline(ctx: Ctx, text: string, font: string, maxW: number, unit: number) {
+  for (let size = 200 * unit; ; size *= 0.9) {
+    ctx.font = `800 ${size}px ${font}`
+    const lines = wrapText(ctx, text, maxW)
+    if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * unit) return { size, lines }
   }
-  if (lines.length === 1 && countUp) lines = [countUp(ease((sceneTime - 0.3) / 1.2))]
+}
+
+function drawHeadline(ctx: Ctx, { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame, finalValue: string, detail: string[], countUp?: (p: number) => string) {
+  // Fit the final value, not the counting one, so the size doesn't change while counting.
+  const { size, lines: fitted } = fitHeadline(ctx, finalValue, tpl.font, maxW, unit)
+  const fitsOneLine = fitted.length === 1
+  const lines = countUp && fitsOneLine ? [countUp(ease((sceneTime - 0.3) / 1.2))] : fitted
   const p = ease((sceneTime - 0.3) / 0.6)
   const top = h * 0.45 - (lines.length - 1) * size * 0.55 + (1 - p) * 60 * unit
+  ctx.font = `800 ${size}px ${tpl.font}`
   ctx.globalAlpha = p * fadeOut
   ctx.fillStyle = tpl.fg
   lines.forEach((l, i) => ctx.fillText(l, w / 2, top + i * size * 1.1, maxW))
