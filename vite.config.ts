@@ -7,6 +7,7 @@ const csp = "default-src 'self'; connect-src 'none'; img-src 'self' data:; worke
 
 export default defineConfig({
   base: './',
+  build: { rolldownOptions: { input: ['index.html', 'faq.html', 'privacy.html'] } },
   plugins: [
     react(),
     {

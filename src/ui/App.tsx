@@ -21,45 +21,31 @@ export default function App() {
     return () => cancelAnimationFrame(id)
   }, [wraps])
   return (
-    <>
-      <header className="site-header">
-        <span className="wordmark">OpenWrapped</span>
-        <a href="#how">Get your data</a>
-      </header>
-      <main>
-        <section className="hero">
-          <div className="hero-copy">
-            <h1>Your {year}, wrapped.</h1>
-            <p className="lede">Turn your data exports into story slides and a video you can share.</p>
-            <DropZone busy={busy} onFiles={addFiles} />
-            {error && <p role="alert" className="callout callout-error">{error}</p>}
-            <p className="privacy">Read in your browser. Nothing is uploaded.</p>
-            <div className="chips">
-              <span>Works with</span>
-              <ul>
-                {vendors.map((v) => (
-                  <li key={v.name}>{v.name}</li>
-                ))}
-              </ul>
-            </div>
+    <main>
+      <section className="hero">
+        <div className="hero-copy">
+          <h1>Your {year}, wrapped.</h1>
+          <p className="lede">Turn your data exports into story slides and a video you can share.</p>
+          <DropZone busy={busy} onFiles={addFiles} />
+          {error && <p role="alert" className="callout callout-error">{error}</p>}
+          <p className="privacy">Read in your browser. Nothing is uploaded.</p>
+          <div className="chips">
+            <span>Works with</span>
+            <ul>
+              {vendors.map((v) => (
+                <li key={v.name}>{v.name}</li>
+              ))}
+            </ul>
           </div>
-          <SampleStack />
-        </section>
-        <div ref={results} className="results">
-          {wraps.map((w) => (
-            <WrapSection key={w.name} wrap={w} year={year} />
-          ))}
         </div>
-        <ExportGuide vendors={vendors} />
-      </main>
-      <footer className="site-footer">
-        <div>
-          <p className="footer-mark">OpenWrapped</p>
-          <p>Your files are read in this browser tab and never leave your device. No accounts, no cookies, no analytics.</p>
-          <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))}.</p>
-          <p>Open source under the MIT license.</p>
-        </div>
-      </footer>
-    </>
+        <SampleStack />
+      </section>
+      <div ref={results} className="results">
+        {wraps.map((w) => (
+          <WrapSection key={w.name} wrap={w} year={year} />
+        ))}
+      </div>
+      <ExportGuide vendors={vendors} />
+    </main>
   )
 }

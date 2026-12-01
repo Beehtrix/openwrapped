@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
 import { netflixCsv, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
 import App from './App'
+import { Layout } from './Layout'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
 
@@ -113,9 +114,9 @@ test('the example slides in the hero are not mistaken for a real wrap', () => {
 })
 
 test('the header link leads to export steps for every supported service', () => {
-  render(<App />)
+  render(<Layout><App /></Layout>)
   const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')!
-  const guide = document.querySelector<HTMLElement>(href)!
+  const guide = document.querySelector<HTMLElement>(new URL(href, location.href).hash)!
   expect(within(guide).getAllByRole('list')[0]!.children).toHaveLength(3)
   for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
 })
