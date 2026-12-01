@@ -40,6 +40,7 @@ test('dropping a Netflix export shows its wrap', async () => {
     ['Late-night sessions', '1', 'Started between midnight and 4am'],
     ['Favorite device', 'Apple TV', undefined],
   ])
+  expect([...section.querySelectorAll('.value[data-short]')].map((v) => v.textContent)).toEqual(['2', '1'])
 })
 
 test('the page brings the results into view after a load', async () => {
@@ -76,6 +77,23 @@ test('the drop zone returns to idle after files are dropped on it', async () => 
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
   expect(within(dropZone).getByText(/drop export zips/i)).toBeTruthy()
+})
+
+test('a drag after a drop still resets when it leaves', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone)
+  fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  fireEvent.dragEnter(dropZone)
+  fireEvent.dragLeave(dropZone)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('each service card shows its export steps in full', () => {
+  render(<App />)
+  const cards = document.querySelectorAll('#how .vendors li')
+  expect([...cards].map((li) => li.querySelector('p')!.textContent)).toEqual(vendors.map((v) => v.how))
 })
 
 test('the drop zone says it is reading while files load', async () => {
