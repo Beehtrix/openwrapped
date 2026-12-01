@@ -1,7 +1,7 @@
-import { expect, test } from 'vitest'
+import { assert, expect, test } from 'vitest'
 
 import type { Slide } from '../domain'
-import { type Activity, githubSlides, parseHandle } from './github'
+import { type Activity, fetchGithub, githubSlides, parseHandle } from './github'
 
 test('a plain handle is accepted as typed', () => {
   expect(parseHandle('octocat')).toBe('octocat')
@@ -93,4 +93,176 @@ test('commits without pull requests or issues give no pull request slide', () =>
 
 test('a year with no commits, pull requests or issues gives no slides', () => {
   expect(githubSlides({ commits: 0, sample: [], pulls: 0, issues: 0 })).toEqual([])
+})
+
+// Trimmed from real api.github.com responses: only the fields the wrap reads, plus a few neighbours.
+const user = { login: 'octocat', id: 583231, type: 'User', public_repos: 8 }
+const commitItem = (date: string, repo = 'octocat/Hello-World') => ({
+  sha: '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d',
+  commit: {
+    author: { name: 'The Octocat', email: 'octocat@github.com', date },
+    message: 'Merge pull request #6',
+  },
+  repository: { full_name: repo, private: false },
+})
+const commitPage = (total: number, items: unknown[]) => ({
+  total_count: total,
+  incomplete_results: false,
+  items,
+})
+const issueCount = (total: number) => ({ total_count: total, incomplete_results: false, items: [] })
+
+type Reply = { status: number; body?: unknown } | 'offline'
+
+/** A stand-in for fetch: records every URL and answers by the first matching rule. */
+function stubFetch(answer: (url: string) => Reply) {
+  const calls: { url: string; accept: string | null }[] = []
+  const get = async (url: string, init: RequestInit) => {
+    calls.push({ url, accept: new Headers(init.headers).get('Accept') })
+    const reply = answer(url)
+    if (reply === 'offline') throw new TypeError('Failed to fetch')
+    return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status })
+  }
+  return { get, calls }
+}
+
+const handle = (raw: string) => {
+  const h = parseHandle(raw)
+  assert(h)
+  return h
+}
+
+const fullPage = (n = 100) =>
+  Array.from({ length: n }, (_, i) =>
+    commitItem(`2026-05-${String((i % 28) + 1).padStart(2, '0')}T12:00:00.000Z`),
+  )
+
+const github = (pages: { total: number; items: unknown[] }[], prs = 3, issues = 1) =>
+  stubFetch((url) => {
+    if (url.endsWith('/users/octocat')) return { status: 200, body: user }
+    if (url.includes('type:pr')) return { status: 200, body: issueCount(prs) }
+    if (url.includes('type:issue')) return { status: 200, body: issueCount(issues) }
+    const page = Number(new URL(url).searchParams.get('page'))
+    const p = pages[page - 1]
+    return { status: 200, body: p ? commitPage(p.total, p.items) : commitPage(0, []) }
+  })
+
+test("a lookup asks for the user, the year's commits and the PR and issue counts, nothing else", async () => {
+  const { get, calls } = github([
+    {
+      total: 2,
+      items: [
+        commitItem('2026-03-02T01:30:00.000-08:00'),
+        commitItem('2026-03-03T10:00:00.000-08:00'),
+      ],
+    },
+  ])
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls.map((c) => c.url).sort()).toEqual([
+    'https://api.github.com/search/commits?q=author:octocat+author-date:2026-01-01..2026-12-31&sort=author-date&per_page=100&page=1',
+    'https://api.github.com/search/issues?q=author:octocat+type:issue+created:2026-01-01..2026-12-31&per_page=1',
+    'https://api.github.com/search/issues?q=author:octocat+type:pr+created:2026-01-01..2026-12-31&per_page=1',
+    'https://api.github.com/users/octocat',
+  ])
+  expect(calls.every((c) => c.accept === 'application/vnd.github+json')).toBe(true)
+})
+
+test('searches use the login GitHub returns, not the letter case that was typed', async () => {
+  const { get, calls } = stubFetch((url) =>
+    url.endsWith('/users/OctoCat')
+      ? { status: 200, body: user }
+      : { status: 200, body: url.includes('commits') ? commitPage(0, []) : issueCount(0) },
+  )
+  await fetchGithub(handle('OctoCat'), 2026, get)
+  expect(calls.slice(1).every((c) => c.url.includes('author:octocat+'))).toBe(true)
+})
+
+test("commit times are read on the committer's clock, so a 1:30am commit anywhere is late-night", async () => {
+  const { get } = github([
+    {
+      total: 2,
+      items: [
+        commitItem('2026-03-02T01:30:00.000-08:00'),
+        commitItem('2026-03-03T23:00:00.000+09:00'),
+      ],
+    },
+  ])
+  const slides = await fetchGithub(handle('octocat'), 2026, get)
+  expect(summary(slides)).toEqual([
+    ['Commits', 2, 'across 1 repos'],
+    ['Pull requests', 3, 'and 1 issues opened'],
+    ['Top repos', ['octocat/Hello-World 2 commits']],
+    ['Late-night commits', 1, 'Made between midnight and 4am'],
+  ])
+})
+
+test('commit pages stop at the first short page', async () => {
+  const { get, calls } = github([
+    { total: 250, items: fullPage() },
+    { total: 250, items: fullPage() },
+    { total: 250, items: fullPage(50) },
+  ])
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(3)
+})
+
+test('commit pages stop once the total is reached, without asking for an empty page', async () => {
+  const { get, calls } = github([{ total: 100, items: fullPage() }])
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(1)
+})
+
+test('a heavy year reads at most five commit pages, eight requests in all, and says the rest is sampled', async () => {
+  const page = { total: 1234, items: fullPage() }
+  const { get, calls } = github([page, page, page, page, page, page])
+  const slides = await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls).toHaveLength(8)
+  expect(slides[0]).toMatchObject({ title: 'Commits', value: 1234 })
+  expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({
+    detail: 'Made between midnight and 4am, in your latest 500 commits',
+  })
+})
+
+test('an unknown user says so and spends no search requests', async () => {
+  const { get, calls } = stubFetch(() => ({ status: 404, body: { message: 'Not Found' } }))
+  await expect(fetchGithub(handle('nobody-here'), 2026, get)).rejects.toThrow(
+    'No GitHub user named nobody-here.',
+  )
+  expect(calls).toHaveLength(1)
+})
+
+test.each([403, 429])('a %i from GitHub says the signed-out limit was hit', async (status) => {
+  const { get } = stubFetch((url) =>
+    url.includes('/users/')
+      ? { status: 200, body: user }
+      : { status, body: { message: 'API rate limit exceeded' } },
+  )
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
+  )
+})
+
+test('any other failing status is named', async () => {
+  const { get } = stubFetch(() => ({ status: 502 }))
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow('GitHub answered 502.')
+})
+
+test('a network failure says GitHub could not be reached', async () => {
+  const { get } = stubFetch(() => 'offline')
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow("Couldn't reach GitHub.")
+})
+
+test.each([
+  ['a user without a login', { id: 1 }, commitPage(0, [])],
+  ['a commit page without items', user, { total_count: 3 }],
+  ['a commit without a date', user, commitPage(1, [{ full_name: 'a/b' }])],
+])('%s is reported as an answer the page cannot read', async (_, userBody, commitsBody) => {
+  const { get } = stubFetch((url) =>
+    url.includes('/users/')
+      ? { status: 200, body: userBody }
+      : { status: 200, body: url.includes('commits') ? commitsBody : issueCount(0) },
+  )
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    "GitHub sent an answer this page can't read.",
+  )
 })
