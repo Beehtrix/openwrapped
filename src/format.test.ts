@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { RankingSlide } from './domain'
-import { formatStat, rankingLines } from './format'
+import { formatStat, rankingLines, topLabel } from './format'
 
 const usd = { style: 'currency', currency: 'USD' } as const
 
@@ -39,4 +39,10 @@ test('rankingLines numbers each item with its count and unit', () => {
     items: [{ label: 'Stranger Things', count: 2 }, { label: 'The Bear', count: 1 }],
   }
   expect(rankingLines(slide)).toEqual(['1. Stranger Things (2 sessions)', '2. The Bear (1 sessions)'])
+})
+
+test('topLabel is the first item, or empty for an empty ranking', () => {
+  const slide: RankingSlide = { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'The Bear', count: 3 }] }
+  expect(topLabel(slide)).toBe('The Bear')
+  expect(topLabel({ ...slide, items: [] })).toBe('')
 })

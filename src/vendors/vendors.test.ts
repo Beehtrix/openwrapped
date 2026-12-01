@@ -1,19 +1,12 @@
 // Fixtures are synthetic, written from memory of each export format. Replace with real anonymized samples.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
-import type { Slide } from '../domain'
-import { formatStat } from '../format'
 import { load } from '../ingest/load'
 import { vendors } from '.'
 import { amazon } from './amazon'
-import { netflixCsv } from './fixtures'
+import { headline, netflixCsv } from './fixtures'
 import { netflix } from './netflix'
 import { youtube } from './youtube'
-
-const headline = (slides: Slide[], title: string) => {
-  const s = slides.find((x) => x.title === title)
-  return s?.kind === 'stat' ? formatStat(s) : s?.items[0]?.label
-}
 
 test('netflix', () => {
   const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)

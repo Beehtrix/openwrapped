@@ -38,3 +38,9 @@ test('a stat scene draws its title, counted-up value and detail', () => {
 test('a ranking scene draws the top item and the numbered list', () => {
   expect(textAt(6 + 3)).toEqual(['Top shows', 'Stranger Things', '1. Stranger Things (2 sessions)', '2. The Bear (1 sessions)'])
 })
+
+test('a stat scene shows a partly counted value mid-count', () => {
+  const value = Number(textAt(2.5 + 0.9)[1])
+  expect(value).toBeGreaterThan(0)
+  expect(value).toBeLessThan(110)
+})

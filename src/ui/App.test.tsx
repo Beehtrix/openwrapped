@@ -42,3 +42,22 @@ test('a malformed Amazon currency shows an error on that wrap and keeps the page
   expect(within(amazon).getByRole('alert').textContent).toMatch(/^Couldn't parse this export: .*\$/)
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
+
+test('dropping files onto the drop zone reads them like picking them', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  expect(await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+})
+
+test('a file with no supported export says so', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File(['hello'], 'notes.txt')] } })
+  expect((await screen.findByRole('alert')).textContent).toMatch(/^Didn't find a supported export/)
+})
+
+test('a corrupt ZIP says the file could not be read', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File(['not a zip'], 'export.zip')] } })
+  expect((await screen.findByRole('alert')).textContent).toMatch(/^Couldn't read that file: /)
+})
