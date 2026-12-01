@@ -19,7 +19,7 @@ cannot send data anywhere.
 - `src/vendors/index.ts` is the registry. `src/load.ts` unzips only matching files.
 - Every vendor returns the same `Slide[]` shape, so one UI renders all of them.
   Adding a vendor = one parser file + one test fixture.
-- Year picker (default: current year) re-runs `wrap` on the already-loaded files.
+- 2026 only for now (`year` constant in `src/App.tsx`). Parsers already take a year, so a picker can come back later.
 - Wraps are per vendor. A combined wrap comes later.
 
 ## Phases
@@ -31,6 +31,15 @@ cannot send data anywhere.
 
 Deferred until someone has a real file: Target/Walmart (no known self-serve export),
 Steam (export may be HTML pages, playtime may be missing).
+
+## Video
+- Scenes = intro + one per `Slide` + outro (`src/video/scenes.ts`). `drawFrame(ctx, t)` is a pure
+  function of time, so the rAF preview and the frame-by-frame export match.
+- Templates (`src/video/templates.ts`) are colors + font + an animated background.
+- Export: WebCodecs via mediabunny → MP4, 30fps, 9:16 / 1:1 / 16:9.
+- Optional soundtrack: user picks an audio file, mixed with OfflineAudioContext, faded out at the end.
+- Not yet: bundled royalty-free tracks, MediaRecorder fallback, encode in a Worker, per-scene
+  layouts (map, top-list), shared Slide → richer stats layer if scenes need more than text.
 
 ## Risks
 - **Formats drift.** Every parser needs a real, anonymized sample export as its test fixture.

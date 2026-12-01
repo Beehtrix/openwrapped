@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { load, type Loaded } from './load'
 import { vendors } from './vendors'
+import { Video } from './Video'
 
-const thisYear = new Date().getFullYear()
+// Only 2026 for now. Vendors still take a year, so supporting more later means bringing back a picker.
+const year = 2026
 
 export default function App() {
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  const [year, setYear] = useState(thisYear)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -33,13 +34,13 @@ export default function App() {
           return { name: vendor.name, slides: [], error: (e as Error).message }
         }
       }),
-    [loaded, year],
+    [loaded],
   )
 
   return (
     <main>
       <h1>OpenWrapped</h1>
-      <p className="muted">Your year, from your own data exports. Files are read in your browser and never uploaded.</p>
+      <p className="muted">Your {year}, from your own data exports. Files are read in your browser and never uploaded.</p>
 
       <label
         className="drop"
@@ -51,15 +52,6 @@ export default function App() {
       >
         {busy ? 'Reading…' : 'Drop export ZIPs here, or click to choose'}
         <input type="file" multiple accept=".zip,.csv,.json" onChange={(e) => onFiles(e.target.files)} />
-      </label>
-
-      <label>
-        Year{' '}
-        <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
-          {Array.from({ length: 6 }, (_, i) => thisYear - i).map((y) => (
-            <option key={y}>{y}</option>
-          ))}
-        </select>
       </label>
 
       {error && <p role="alert" className="error">{error}</p>}
@@ -78,6 +70,12 @@ export default function App() {
               </article>
             ))}
           </div>
+          {w.slides.length > 0 && (
+            <details>
+              <summary>Make a video</summary>
+              <Video vendor={w.name} year={year} slides={w.slides} />
+            </details>
+          )}
         </section>
       ))}
 
