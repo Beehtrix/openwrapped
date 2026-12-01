@@ -518,7 +518,7 @@ const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
 })
 const githubCount = (n: number) => ({ total_count: n, incomplete_results: false, items: [] })
 
-function stubGithub({ user = 200, commits = 3, repo = 'octocat/Hello-World' } = {}) {
+function stubGithub({ userStatus = 200, commits = 3, repo = 'octocat/Hello-World' } = {}) {
   const urls: string[] = []
   const fetch = vi.fn(async (url: string) => {
     urls.push(url)
@@ -527,8 +527,8 @@ function stubGithub({ user = 200, commits = 3, repo = 'octocat/Hello-World' } = 
       : url.includes('search/commits')
         ? githubCommits(commits, repo)
         : githubCount(url.includes('type:pr') ? 4 : 1)
-    return new Response(JSON.stringify(url.includes('/users/') && user !== 200 ? {} : body), {
-      status: url.includes('/users/') ? user : 200,
+    return new Response(JSON.stringify(url.includes('/users/') && userStatus !== 200 ? {} : body), {
+      status: url.includes('/users/') ? userStatus : 200,
     })
   })
   vi.stubGlobal('fetch', fetch)
@@ -597,7 +597,7 @@ test('the lookup button says it is looking while GitHub answers', async () => {
 })
 
 test('an unknown GitHub user is reported and the dropped-file wraps stay', async () => {
-  stubGithub({ user: 404 })
+  stubGithub({ userStatus: 404 })
   try {
     render(<App />)
     fireEvent.change(screen.getByLabelText(/drop export zips/i), {
