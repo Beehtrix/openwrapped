@@ -54,10 +54,11 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
           activity counts.
         </p>
         <p>
-          Commits come from GitHub's commit search, which covers the default branches of public
-          repositories. Your count can be lower than the contribution graph on your profile, which
-          also counts other branches and, if you allow it, private work. With more than 500 commits
-          in the year, the top repos and the timing slides come from your latest 500.
+          Commits come from GitHub's commit search. It reads only the default branches of public
+          repositories, and it counts a commit again in every fork or mirror that has it. So your
+          count can differ from the contribution graph on your profile either way, and can be far
+          higher. With more than 500 commits in the year, the top repos and the timing slides come
+          from your latest 500.
         </p>
         <p>
           GitHub allows signed-out visitors a few lookups a minute. If you hit the limit, wait a

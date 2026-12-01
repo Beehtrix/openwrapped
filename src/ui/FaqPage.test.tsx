@@ -90,6 +90,7 @@ test('the GitHub answer says only public activity counts and why commits can dif
   const answer = answerTo('How does the GitHub wrap work?').textContent
   expect(answer).toMatch(/only public activity/i)
   expect(answer).toMatch(/contribution graph/)
+  expect(answer).toMatch(/every fork or mirror/)
   expect(answer).toMatch(/latest 500/)
 })
 
