@@ -522,14 +522,13 @@ function stubGithub({ userStatus = 200, commits = 3, repo = 'octocat/Hello-World
   const urls: string[] = []
   const fetch = vi.fn(async (url: string) => {
     urls.push(url)
-    const body = url.includes('/users/')
-      ? githubUser
-      : url.includes('search/commits')
-        ? githubCommits(commits, repo)
-        : githubCount(url.includes('type:pr') ? 4 : 1)
-    return new Response(JSON.stringify(url.includes('/users/') && userStatus !== 200 ? {} : body), {
-      status: url.includes('/users/') ? userStatus : 200,
-    })
+    if (url.includes('/users/'))
+      return new Response(JSON.stringify(userStatus === 200 ? githubUser : {}), {
+        status: userStatus,
+      })
+    if (url.includes('search/commits'))
+      return new Response(JSON.stringify(githubCommits(commits, repo)))
+    return new Response(JSON.stringify(githubCount(url.includes('type:pr') ? 4 : 1)))
   })
   vi.stubGlobal('fetch', fetch)
   return { fetch, urls }
