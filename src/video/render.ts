@@ -7,7 +7,7 @@ import { sceneAt, type Scene, type Scenes } from './timeline'
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
 
-type Frame = { tpl: Template; w: number; h: number; u: number; maxW: number; local: number; out: number }
+type Frame = { tpl: Template; w: number; h: number; unit: number; maxW: number; sceneTime: number; fadeOut: number }
 
 type SceneOf = { [K in Slide['kind']]: Extract<Scene, { kind: K }> }
 type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: SceneOf[K], frame: Frame) => void }
@@ -35,57 +35,57 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
 }
 
 export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format): Render {
-  const u = Math.min(w, h) / 1080
+  const unit = Math.min(w, h) / 1080
   const maxW = w * 0.84
   return (ctx, t) => {
     tpl.background(ctx, t, w, h)
 
-    const gap = 8 * u
-    const barW = (w - 80 * u - gap * (scenes.length - 1)) / scenes.length
+    const gap = 8 * unit
+    const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
     ctx.fillStyle = tpl.fg
     scenes.forEach((sc, i) => {
-      const x = 40 * u + i * (barW + gap)
+      const x = 40 * unit + i * (barW + gap)
       ctx.globalAlpha = 0.3
-      ctx.fillRect(x, 40 * u, barW, 6 * u)
+      ctx.fillRect(x, 40 * unit, barW, 6 * unit)
       ctx.globalAlpha = 1
-      ctx.fillRect(x, 40 * u, barW * clamp((t - sc.start) / sc.duration), 6 * u)
+      ctx.fillRect(x, 40 * unit, barW * clamp((t - sc.start) / sc.duration), 6 * unit)
     })
 
     const s = sceneAt(scenes, t)
-    const local = t - s.start
-    const out = clamp((s.duration - local) / 0.3)
+    const sceneTime = t - s.start
+    const fadeOut = clamp((s.duration - sceneTime) / 0.3)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
-    ctx.globalAlpha = ease(local / 0.4) * out
+    ctx.globalAlpha = ease(sceneTime / 0.4) * fadeOut
     ctx.fillStyle = tpl.muted
-    ctx.font = `600 ${52 * u}px ${tpl.font}`
+    ctx.font = `600 ${52 * unit}px ${tpl.font}`
     ctx.fillText(s.title, w / 2, h * 0.3, maxW)
 
-    renderScene(s.kind, ctx, s, { tpl, w, h, u, maxW, local, out })
+    renderScene(s.kind, ctx, s, { tpl, w, h, unit, maxW, sceneTime, fadeOut })
     ctx.globalAlpha = 1
   }
 }
 
-function drawHeadline(ctx: Ctx, { tpl, w, h, u, maxW, local, out }: Frame, value: string, detail: string[], countUp?: (p: number) => string) {
-  let size = 200 * u
+function drawHeadline(ctx: Ctx, { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame, value: string, detail: string[], countUp?: (p: number) => string) {
+  let size = 200 * unit
   let lines: string[]
   for (;; size *= 0.9) {
     ctx.font = `800 ${size}px ${tpl.font}`
     lines = wrapText(ctx, value, maxW)
-    if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * u) break
+    if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * unit) break
   }
-  if (lines.length === 1 && countUp) lines = [countUp(ease((local - 0.3) / 1.2))]
-  const p = ease((local - 0.3) / 0.6)
-  const top = h * 0.45 - (lines.length - 1) * size * 0.55 + (1 - p) * 60 * u
-  ctx.globalAlpha = p * out
+  if (lines.length === 1 && countUp) lines = [countUp(ease((sceneTime - 0.3) / 1.2))]
+  const p = ease((sceneTime - 0.3) / 0.6)
+  const top = h * 0.45 - (lines.length - 1) * size * 0.55 + (1 - p) * 60 * unit
+  ctx.globalAlpha = p * fadeOut
   ctx.fillStyle = tpl.fg
   lines.forEach((l, i) => ctx.fillText(l, w / 2, top + i * size * 1.1, maxW))
 
-  ctx.font = `500 ${40 * u}px ${tpl.font}`
-  const y = top + (lines.length - 0.5) * size * 1.1 + 50 * u
+  ctx.font = `500 ${40 * unit}px ${tpl.font}`
+  const y = top + (lines.length - 0.5) * size * 1.1 + 50 * unit
   detail.forEach((line, i) => {
-    ctx.globalAlpha = ease((local - 0.9 - i * 0.15) / 0.4) * out * 0.9
-    ctx.fillText(line, w / 2, y + i * 58 * u, maxW)
+    ctx.globalAlpha = ease((sceneTime - 0.9 - i * 0.15) / 0.4) * fadeOut * 0.9
+    ctx.fillText(line, w / 2, y + i * 58 * unit, maxW)
   })
 }
