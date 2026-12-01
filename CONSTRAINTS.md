@@ -32,7 +32,7 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 | Metric | Today (after job 002; main @ 4c0f3ed in brackets) | Direction |
 |---|---|---|
 | JS bundle, gzip | 145.9 kB (144.8 kB) | must not grow by more than 2 kB without a reason in the PR |
-| CSS bundle, gzip | 3.8 kB (0.7 kB) | report in the PR when it changes |
+| CSS bundle, gzip | 3.9 kB (0.7 kB) | report in the PR when it changes |
 | Display font | one self-hosted variable family, latin subset 29.7 kB woff2, `font-display: swap` | no remote fonts (CSP); a second family needs a reason in the PR |
 | Test count | 33 (24) | must not fall |
 
