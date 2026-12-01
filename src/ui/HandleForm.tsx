@@ -18,7 +18,7 @@ export function HandleForm({
   error: string
   onHandle: (handle: Handle) => void
 }) {
-  // Which message the line shows; typing clears it until the next submit.
+  // Which message the line shows; typing while idle clears it until the next submit.
   const [shown, setShown] = useState<keyof typeof problems | 'lookup'>()
   const message = shown === 'lookup' ? error : shown && problems[shown]
   const id = useId()
@@ -52,7 +52,9 @@ export function HandleForm({
           spellCheck={false}
           aria-invalid={(shown && shown !== 'lookup') || undefined}
           aria-describedby={message ? `${id}-error` : undefined}
-          onChange={() => setShown(undefined)}
+          onChange={() => {
+            if (!busy) setShown(undefined)
+          }}
         />
         {/* aria-disabled, not disabled, so the button keeps focus while GitHub answers. */}
         <button

@@ -660,6 +660,21 @@ test('typing after a lookup error hides it until the next submit', async () => {
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
+test('typing while a lookup runs still shows the error it ends with', async () => {
+  let answer = (_: Response) => {}
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise<Response>((r) => (answer = r))),
+  )
+  render(<App />)
+  lookUp('octocat')
+  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+    target: { value: 'octocat2' },
+  })
+  answer(new Response('{}', { status: 422 }))
+  expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
+})
+
 test('a file error shows directly under the drop zone', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
