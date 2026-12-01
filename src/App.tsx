@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { formatStat, rankingLines } from './format'
 import { load, type Loaded } from './ingest/load'
 import { vendors } from './vendors'
 import { Video } from './Video'
@@ -65,8 +66,17 @@ export default function App() {
             {w.slides.map((s) => (
               <article key={s.title} className="slide">
                 <h3>{s.title}</h3>
-                <p className="value">{s.value}</p>
-                {s.detail && <p className="detail">{s.detail}</p>}
+                {s.kind === 'stat' ? (
+                  <>
+                    <p className="value">{formatStat(s)}</p>
+                    {s.detail && <p className="detail">{s.detail}</p>}
+                  </>
+                ) : (
+                  <>
+                    <p className="value">{s.items[0]?.label}</p>
+                    <p className="detail">{rankingLines(s).join('\n')}</p>
+                  </>
+                )}
               </article>
             ))}
           </div>

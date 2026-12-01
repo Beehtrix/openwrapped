@@ -1,4 +1,9 @@
-export type Slide = { title: string; value: string; detail?: string }
+/** A number (count or money, formatted at render time with `format`) or a name like "February". */
+export type StatSlide = { kind: 'stat'; title: string; value: number | string; format?: Intl.NumberFormatOptions; detail?: string }
+/** Most frequent first. Shown as the top label with the numbered list below it. */
+export type RankingSlide = { kind: 'ranking'; title: string; items: { label: string; count: number }[]; unit: string }
+/** Adding a kind: add it here, then the compiler lists the DOM view and canvas renderer it needs. */
+export type Slide = StatSlide | RankingSlide
 
 export type Vendor = {
   name: string

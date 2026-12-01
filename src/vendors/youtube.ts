@@ -1,5 +1,5 @@
 import type { Vendor } from '../domain'
-import { busiestMonth, lateNight, list, top } from '../ingest/stats'
+import { busiestMonth, lateNight, ranking } from '../ingest/stats'
 
 type Watch = { title: string; time: string; subtitles?: { name: string }[]; details?: { name: string }[] }
 
@@ -24,13 +24,13 @@ export const youtube: Vendor = {
     if (!watches.length) return []
 
     // Removed/private videos have no channel.
-    const channels = top(watches.flatMap((w) => w.subtitles?.[0]?.name ?? []))
+    const channels = ranking('Top channels', watches.flatMap((w) => w.subtitles?.[0]?.name ?? []), 'videos')
     const dates = watches.map((w) => w.at)
     return [
-      { title: 'Videos watched', value: watches.length.toLocaleString() },
-      ...(channels.length ? [{ title: 'Top channels', value: channels[0]?.[0] ?? '', detail: list(channels, 'videos') }] : []),
-      { title: 'Late-night videos', value: lateNight(dates).toLocaleString(), detail: 'Watched between midnight and 4am' },
-      { title: 'Busiest month', value: busiestMonth(dates) },
+      { kind: 'stat', title: 'Videos watched', value: watches.length },
+      ...(channels.items.length ? [channels] : []),
+      { kind: 'stat', title: 'Late-night videos', value: lateNight(dates), detail: 'Watched between midnight and 4am' },
+      { kind: 'stat', title: 'Busiest month', value: busiestMonth(dates) },
     ]
   },
 }

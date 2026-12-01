@@ -1,6 +1,6 @@
 import type { Vendor } from '../domain'
 import { csv, num } from '../ingest/csv'
-import { lateNight, list, top } from '../ingest/stats'
+import { lateNight, ranking } from '../ingest/stats'
 
 // Uber writes times like "2026-03-01 02:10:00 +0000 UTC", which Date can't parse as-is.
 const parseTime = (s = '') => {
@@ -27,18 +27,18 @@ export const uber: Vendor = {
     // shortcut: assumes one currency per export, like Amazon.
     const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: all[0]?.['Fare Currency'] || 'USD' })
     const spent = (rows: typeof all) => money.format(rows.reduce((s, r) => s + num(r['Fare Amount']), 0))
-    const cities = top(rides.flatMap((r) => r.City || []))
+    const cities = ranking('Top cities', rides.flatMap((r) => r.City || []), 'rides')
     const miles = rides.reduce((s, r) => s + num(r['Distance (miles)']), 0)
     return [
       ...(rides.length
         ? [
-            { title: 'Rides taken', value: rides.length.toLocaleString(), detail: `${spent(rides)} on rides` },
-            { title: 'Miles traveled', value: Math.round(miles).toLocaleString() },
-            ...(cities.length ? [{ title: 'Top cities', value: cities[0]?.[0] ?? '', detail: list(cities, 'rides') }] : []),
-            { title: 'Late-night rides', value: lateNight(rides.map((r) => r.at)).toLocaleString(), detail: 'Started between midnight and 4am' },
+            { kind: 'stat', title: 'Rides taken', value: rides.length, detail: `${spent(rides)} on rides` } as const,
+            { kind: 'stat', title: 'Miles traveled', value: Math.round(miles) } as const,
+            ...(cities.items.length ? [cities] : []),
+            { kind: 'stat', title: 'Late-night rides', value: lateNight(rides.map((r) => r.at)), detail: 'Started between midnight and 4am' } as const,
           ]
         : []),
-      ...(eats.length ? [{ title: 'Uber Eats orders', value: eats.length.toLocaleString(), detail: `${spent(eats)} on delivery` }] : []),
+      ...(eats.length ? [{ kind: 'stat', title: 'Uber Eats orders', value: eats.length, detail: `${spent(eats)} on delivery` } as const] : []),
     ]
   },
 }

@@ -1,11 +1,18 @@
+import type { RankingSlide } from '../domain'
+
 export function top(items: string[], n = 5): [string, number][] {
   const counts = new Map<string, number>()
   for (const i of items) counts.set(i, (counts.get(i) ?? 0) + 1)
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, n)
 }
 
-export const list = (t: [string, number][], unit: string) =>
-  t.map(([k, c], i) => `${i + 1}. ${k} (${c} ${unit})`).join('\n')
+/** Top five of `items` by how often each appears. */
+export const ranking = (title: string, items: string[], unit: string): RankingSlide => ({
+  kind: 'ranking',
+  title,
+  items: top(items).map(([label, count]) => ({ label, count })),
+  unit,
+})
 
 export const lateNight = (dates: Date[]) => dates.filter((d) => d.getHours() < 4).length
 

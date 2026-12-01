@@ -1,5 +1,6 @@
 // Synthetic fixture written from memory of trips_data.csv; columns unverified. Replace with a real anonymized sample.
 import { expect, test } from 'vitest'
+import { formatStat } from '../format'
 import { uber } from './uber'
 
 const trips = `City,Product Type,Trip or Order Status,Request Time,Begin Trip Time,Begin Trip Lat,Begin Trip Lng,Begin Trip Address,Dropoff Time,Dropoff Lat,Dropoff Lng,Dropoff Address,Distance (miles),Fare Amount,Fare Currency
@@ -14,12 +15,20 @@ San Francisco,UberX,COMPLETED,2025-06-01 19:00:00 +0000 UTC,2025-06-01 19:00:00 
 test('uber', () => {
   const s = uber.wrap({ 'Uber Data/Rider/trips_data.csv': trips }, 2026)
   const get = (t: string) => s.find((x) => x.title === t)
-  expect(get('Rides taken')?.value).toBe('3')
-  expect(get('Rides taken')?.detail).toContain('47.50')
-  expect(get('Miles traveled')?.value).toBe('10')
-  expect(get('Top cities')?.value).toBe('San Francisco')
-  expect(get('Late-night rides')?.value).toBe('1')
-  expect(get('Uber Eats orders')?.value).toBe('1')
-  expect(get('Uber Eats orders')?.detail).toContain('32.00')
+  const shown = (t: string) => {
+    const x = get(t)
+    return x?.kind === 'stat' ? formatStat(x) : x?.items[0]?.label
+  }
+  const detail = (t: string) => {
+    const x = get(t)
+    return x?.kind === 'stat' ? x.detail : undefined
+  }
+  expect(shown('Rides taken')).toBe('3')
+  expect(detail('Rides taken')).toContain('47.50')
+  expect(shown('Miles traveled')).toBe('10')
+  expect(shown('Top cities')).toBe('San Francisco')
+  expect(shown('Late-night rides')).toBe('1')
+  expect(shown('Uber Eats orders')).toBe('1')
+  expect(detail('Uber Eats orders')).toContain('32.00')
   expect(uber.wrap({ 'trips_data.csv': trips }, 2020)).toEqual([])
 })

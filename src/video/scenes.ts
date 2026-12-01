@@ -1,4 +1,5 @@
 import type { Slide } from '../domain'
+import { formatStat, rankingLines } from '../format'
 import type { Template } from './templates'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -14,9 +15,9 @@ export function buildScenes(vendor: string, year: number, slides: Slide[]): Scen
     return { ...s, start: start - duration, duration }
   }
   return [
-    place({ title: `Your ${year} on`, value: vendor, detail: 'Wrapped' }, 2.5),
+    place({ kind: 'stat', title: `Your ${year} on`, value: vendor, detail: 'Wrapped' }, 2.5),
     ...slides.map((s) => place(s, 3.5)),
-    place({ title: 'Get yours at', value: 'OpenWrapped', detail: 'Made in your browser, from your own data' }, 2.5),
+    place({ kind: 'stat', title: 'Get yours at', value: 'OpenWrapped', detail: 'Made in your browser, from your own data' }, 2.5),
   ]
 }
 
@@ -26,17 +27,6 @@ export const sceneAt = (scenes: Scenes, t: number) => scenes.filter((s) => s.sta
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
-
-/** "$2,916.87" at p=0.5 → "$1,458.44". Text without a number is returned as-is. */
-export function countUp(value: string, p: number) {
-  // shortcut: expects en-style numbers ("1,234.5"); other locales still end on the right value but count oddly.
-  const m = value.match(/^(\D*?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\D*)$/)
-  if (!m || p >= 1) return value
-  const [, prefix = '', int = '', frac = '', suffix = ''] = m
-  const decimals = frac ? frac.length - 1 : 0
-  const n = Number(int.replace(/,/g, '') + frac) * clamp(p)
-  return prefix + n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix
-}
 
 function wrap(ctx: Ctx, text: string, maxW: number) {
   const lines: string[] = []
@@ -67,6 +57,8 @@ export function drawFrame(ctx: Ctx, t: number, scenes: Scenes, tpl: Template, w:
   })
 
   const s = sceneAt(scenes, t)
+  const value = s.kind === 'stat' ? formatStat(s) : (s.items[0]?.label ?? '')
+  const detail = s.kind === 'stat' ? (s.detail ? [s.detail] : []) : rankingLines(s)
   const local = t - s.start
   const out = clamp((s.duration - local) / 0.3)
   ctx.textAlign = 'center'
@@ -82,10 +74,10 @@ export function drawFrame(ctx: Ctx, t: number, scenes: Scenes, tpl: Template, w:
   let lines: string[]
   for (;; size *= 0.9) {
     ctx.font = `800 ${size}px ${tpl.font}`
-    lines = wrap(ctx, s.value, maxW)
+    lines = wrap(ctx, value, maxW)
     if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * u) break
   }
-  if (lines.length === 1) lines = [countUp(s.value, ease((local - 0.3) / 1.2))]
+  if (lines.length === 1 && s.kind === 'stat') lines = [formatStat(s, ease((local - 0.3) / 1.2))]
   const p = ease((local - 0.3) / 0.6)
   const top = h * 0.45 - (lines.length - 1) * size * 0.55 + (1 - p) * 60 * u
   ctx.globalAlpha = p * out
@@ -94,12 +86,9 @@ export function drawFrame(ctx: Ctx, t: number, scenes: Scenes, tpl: Template, w:
 
   ctx.font = `500 ${40 * u}px ${tpl.font}`
   const y = top + (lines.length - 0.5) * size * 1.1 + 50 * u
-  ;(s.detail ?? '')
-    .split('\n')
-    .filter(Boolean)
-    .forEach((line, i) => {
-      ctx.globalAlpha = ease((local - 0.9 - i * 0.15) / 0.4) * out * 0.9
-      ctx.fillText(line, w / 2, y + i * 58 * u, maxW)
-    })
+  detail.forEach((line, i) => {
+    ctx.globalAlpha = ease((local - 0.9 - i * 0.15) / 0.4) * out * 0.9
+    ctx.fillText(line, w / 2, y + i * 58 * u, maxW)
+  })
   ctx.globalAlpha = 1
 }
