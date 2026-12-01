@@ -69,7 +69,7 @@ const uncounted: [string, ReactNode][] = [
 ]
 
 export function PrivacyPage() {
-  const on = validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined
+  const analyticsOn = validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined
   const sections: [string, ReactNode][] = [
     [
       'Who runs OpenWrapped',
@@ -84,18 +84,18 @@ export function PrivacyPage() {
         <p>Nothing from your files is stored. Close the tab and they're gone.</p>
         <p>
           The page's security policy tells your browser to block connections to other servers
-          {on ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used." : ', so the page couldn\'t send your files anywhere.'}
+          {analyticsOn ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used." : ', so the page couldn\'t send your files anywhere.'}
         </p>
       </>,
     ],
-    ...(on ? counted : uncounted),
+    ...(analyticsOn ? counted : uncounted),
     ['Contact', <p>Write to {email} with any question about privacy on OpenWrapped.</p>],
   ]
   return (
     <main className="doc">
       <h1>Privacy</h1>
       <p className="lede">
-        {on ? 'Your files never leave your browser. The site counts page views, with no cookies.' : 'Your files never leave your browser, and nothing on this site tracks you.'}
+        {analyticsOn ? 'Your files never leave your browser. The site counts page views, with no cookies.' : 'Your files never leave your browser, and nothing on this site tracks you.'}
       </p>
       <p className="updated">Last updated 1 December 2026</p>
       {sections.map(([heading, body]) => (

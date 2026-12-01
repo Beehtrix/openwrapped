@@ -7,7 +7,7 @@ const names = vendors.map((v) => v.name)
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(names)
 
-const faq = (on: boolean): [string, ReactNode][] => [
+const faq = (analyticsOn: boolean): [string, ReactNode][] => [
   [
     'What is OpenWrapped?',
     <p>
@@ -42,7 +42,7 @@ const faq = (on: boolean): [string, ReactNode][] => [
       </p>
       <p>
         The page's security policy also tells your browser to block connections to other servers
-        {on ? ", except Umami's page counter, which never gets your files or anything read from them." : '.'}
+        {analyticsOn ? ", except Umami's page counter, which never gets your files or anything read from them." : '.'}
       </p>
     </>,
   ],
@@ -61,7 +61,7 @@ const faq = (on: boolean): [string, ReactNode][] => [
   ],
   [
     'What does the analytics collect?',
-    on ? (
+    analyticsOn ? (
       <p>
         Page counts, with Umami Cloud: the page you opened, the page you came from, your browser, device type, screen size, language and
         country. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
