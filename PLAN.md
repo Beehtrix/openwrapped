@@ -7,22 +7,35 @@ cannot send data anywhere.
 
 ## Stack
 - Vite + React + TypeScript, static deploy (GitHub Pages / Cloudflare Pages)
-- `fflate` (unzip) and `papaparse` (CSV): the only runtime deps
+- `fflate` (unzip), `papaparse` (CSV) and `mediabunny` (MP4 encoding): the only runtime deps besides React
 - No chart library until a slide needs one
 - `vitest` for parser, renderer and UI smoke tests; ESLint with typescript-eslint and react-hooks
 - TypeScript 7 compiles (`@typescript/native`). `typescript` is an alias for the TS 6 API package,
-  which typescript-eslint needs until TS 7.1 ships an API.
+  which typescript-eslint needs until it supports TS 7. Approved; see `docs/adr/0001-slide-kinds-and-layers.md`
+  for when to remove it.
+
+## Commands
+```
+pnpm install
+pnpm dev            # dev server
+pnpm test           # vitest, with TZ=UTC so date-based stats are stable
+pnpm lint           # eslint, fails on warnings; includes the dependency-direction rule
+pnpm exec tsc       # typecheck
+pnpm build          # typecheck + production build (adds the CSP)
+```
 
 ## Architecture
 Dependencies point one way: `ui/` uses `video/`, and both use `domain.ts`, `format.ts`, `errorMessage.ts`,
-`ingest/` and `vendors/`, never the reverse. `pnpm lint` enforces this (see `CONSTRAINTS.md`).
+`ingest/` and `vendors/`, never the reverse. `pnpm lint` enforces this (see `CONSTRAINTS.md`). Why slides
+are a union with per-kind renderers, and why the layers are linted: `docs/adr/0001-slide-kinds-and-layers.md`.
 
 ```
 src/
-  domain.ts        Slide (stat | ranking) and Vendor types
-  format.ts        formatStat (numbers, currency, count-up), rankingLines
+  domain.ts        Slide (stat | ranking), Vendor and ByKind types
+  format.ts        formatStat (numbers, currency, count-up), rankingLines, topLabel
   errorMessage.ts  the message of anything thrown, shared by ui/ and video/
-  ingest/          load(dropped, vendors) unzips only matching files; csv, num; top, ranking, lateNight, busiestMonth
+  ingest/          load(dropped, vendors) unzips only matching files; csv, num, currencyCode;
+                   top, mostCommon, ranking, lateNight, busiestMonth
   vendors/         one parser per vendor; index.ts is the registry
   video/           timeline, render (canvas renderer per slide kind), templates, formats, audio, encode,
                    VideoStudio with usePlayback, useSoundtrack, useExport
