@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { assert, describe, expect, test } from 'vitest'
 
 import { formats } from './formats'
 import { type Ctx, createRenderer } from './render'
@@ -203,8 +203,8 @@ test('ranking bars grow in one after another', () => {
     return fillWidths(calls, plain.accent)
   }
   const final = grownAt(2.5 + 3)
-  const early = grownAt(2.5 + 1.2).map((wd, i) => wd / final[i]!)
-  for (let i = 1; i < early.length; i++) expect(early[i]).toBeLessThan(early[i - 1]!)
+  const early = grownAt(2.5 + 1.2).map((wd, i) => wd / Number(final[i]))
+  for (let i = 1; i < early.length; i++) expect(early[i]).toBeLessThan(Number(early[i - 1]))
 })
 
 test.each(formats)(
@@ -217,7 +217,8 @@ test.each(formats)(
     )
     const ys = textYs(calls)
     const footer = ys.find((y) => y.text.startsWith('OpenWrapped ·'))
-    expect(barsBottom).toBeLessThan(footer!.y)
+    assert(footer)
+    expect(barsBottom).toBeLessThan(footer.y)
     for (const { y } of ys) expect(y).toBeGreaterThan(0)
     for (const { y } of ys) expect(y).toBeLessThan(format.h)
   },
@@ -243,7 +244,7 @@ test('in 16:9 a two-line headline stays clear of the title', () => {
   )
   const lines = inHeadline.filter((c) => c[0] === 'fillText').length
   const size = parseFloat(
-    String(inHeadline.filter((c) => c[0] === 'font').at(-1)?.[1]).split(' ')[1]!,
+    String(inHeadline.filter((c) => c[0] === 'font').at(-1)?.[1]).split(' ')[1] ?? '',
   )
   expect(lines).toBe(2)
   expect((lines * size * 1.1) / 2).toBeLessThan(headlineY - title)
@@ -299,7 +300,10 @@ describe.each(templates)('$name template', (tpl) => {
     const inBand = (t: number, keep: (y: number) => boolean) => {
       const { ctx, calls } = recordingCtx()
       tpl.background(ctx, t, w, h)
-      return calls.filter((c) => String(c[0]) in yArg && keep(Number(c[yArg[String(c[0])]!])))
+      return calls.filter((c) => {
+        const i = yArg[String(c[0])]
+        return i !== undefined && keep(Number(c[i]))
+      })
     }
     for (const keep of [(y: number) => y < h * 0.25, (y: number) => y > h * 0.75]) {
       expect(inBand(3, keep).length).toBeGreaterThan(0)
