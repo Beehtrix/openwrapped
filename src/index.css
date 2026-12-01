@@ -329,6 +329,28 @@ main {
 .qa p, .qa ul { max-width: 60ch; margin: 0 0 var(--s2); }
 .qa > div > :last-child { margin-bottom: 0; }
 .qa ul { padding-left: 1.25em; }
+.doc .lede { margin-bottom: var(--s2); }
+.updated { margin: 0 0 var(--s2); color: var(--muted); font-weight: 600; }
+.qa code { padding: 0.1em 0.35em; white-space: nowrap; border-radius: 6px; background: var(--surface); font-size: 0.9em; }
+
+.choice { display: flex; flex-wrap: wrap; gap: var(--s1); margin: 0 0 var(--s3); padding: 0; border: 0; }
+.choice legend { margin-bottom: var(--s1); padding: 0; font-weight: 700; }
+.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 200ms var(--ease-back), background-color 150ms var(--ease-out);
+}
+.choice label:hover { transform: translateY(-2px); }
+.choice label:has(:checked) { background: var(--ink); color: var(--bg); }
+.choice input { width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--c2); }
+.choice label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.choice input:focus-visible { outline: none; }
 
 .site-footer { margin-top: var(--s6); background: var(--ink); color: var(--bg); }
 .site-footer > div { max-width: 1200px; margin: 0 auto; padding: var(--s5) clamp(16px, 5vw, 64px) var(--s4); }
