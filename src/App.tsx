@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { formatStat, rankingLines } from './format'
 import { load, type Loaded } from './ingest/load'
 import { vendors } from './vendors'
-import { Video } from './Video'
+import { VideoStudio } from './video/VideoStudio'
 
 // Only 2026 for now. Vendors still take a year, so supporting more later means bringing back a picker.
 const year = 2026
@@ -83,7 +83,7 @@ export default function App() {
           {w.slides.length > 0 && (
             <details>
               <summary>Make a video</summary>
-              <Video vendor={w.name} year={year} slides={w.slides} />
+              <VideoStudio vendor={w.name} year={year} slides={w.slides} />
             </details>
           )}
         </section>
