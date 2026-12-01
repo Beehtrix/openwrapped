@@ -1,6 +1,5 @@
 import type { Vendor } from '../domain'
 
-/** Per-vendor steps for requesting a data export. */
 export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
   return (
     <section>

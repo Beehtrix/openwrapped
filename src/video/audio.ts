@@ -1,4 +1,3 @@
-/** Plays the track from `from` seconds, fading out at the video's end. Shared by preview and export. */
 export function playAudio(ctx: BaseAudioContext, buffer: AudioBuffer, from: number, duration: number) {
   const left = duration - from
   const src = ctx.createBufferSource()

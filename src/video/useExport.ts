@@ -3,7 +3,6 @@ import { errorMessage } from '../ui/errorMessage'
 import { downloadBlob } from './download'
 import { exportMp4, type ExportOptions } from './encode'
 
-/** Encodes the video, reports progress (null when idle) and downloads the result as `filename`. */
 export function useExport(setError: (message: string) => void) {
   const [progress, setProgress] = useState<number | null>(null)
 

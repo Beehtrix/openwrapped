@@ -10,7 +10,6 @@ import { netflix } from './netflix'
 import { vendors } from '.'
 import { youtube } from './youtube'
 
-// The headline a slide shows: the formatted stat, or a ranking's top item.
 const get = (slides: Slide[], title: string) => {
   const s = slides.find((x) => x.title === title)
   return s?.kind === 'stat' ? formatStat(s) : s?.items[0]?.label

@@ -4,7 +4,6 @@ import { ExportGuide } from './ExportGuide'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
-// Only 2026 for now. Vendors still take a year, so supporting more later means bringing back a picker.
 const year = 2026
 
 export default function App() {

@@ -3,10 +3,6 @@ import type { Render } from './render'
 
 type PlayAudio = ((from: number, duration: number) => AudioScheduledSourceNode) | null
 
-/**
- * Plays `render` on a canvas with requestAnimationFrame, starting the soundtrack at the same point.
- * Restarts from the current time when anything that changes the frames or the sound changes.
- */
 export function usePlayback(render: Render, duration: number, playAudio: PlayAudio) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef(0)
@@ -20,7 +16,6 @@ export function usePlayback(render: Render, duration: number, playAudio: PlayAud
     [render],
   )
 
-  // Still frame whenever settings change while paused.
   useEffect(() => {
     if (!playing) draw(time.current)
   }, [playing, draw])

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { playAudio } from './audio'
 
-/** The optional soundtrack: decodes a picked file and plays it for the preview. Owns the AudioContext and closes it on unmount. */
 export function useSoundtrack(setError: (message: string) => void) {
   const ctx = useRef<AudioContext | null>(null)
   const [audio, setAudio] = useState<{ name: string; buffer: AudioBuffer } | null>(null)
@@ -25,7 +24,6 @@ export function useSoundtrack(setError: (message: string) => void) {
     }
   }
 
-  /** Starts the track at `from` seconds; null when there is no soundtrack. */
   const play = useMemo(
     () => (audio ? (from: number, duration: number) => playAudio(context(), audio.buffer, from, duration) : null),
     [audio, context],

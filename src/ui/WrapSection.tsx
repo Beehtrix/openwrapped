@@ -2,7 +2,6 @@ import { VideoStudio } from '../video/VideoStudio'
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'
 
-/** One vendor's slides, its parse error or empty state, and the video maker. */
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   return (
     <section>

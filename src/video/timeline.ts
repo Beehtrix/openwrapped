@@ -1,10 +1,8 @@
 import type { Slide } from '../domain'
 
 export type Scene = Slide & { start: number; duration: number }
-/** Never empty: the intro and outro are always there. */
 export type Scenes = [Scene, ...Scene[]]
 
-/** Intro + one scene per slide + outro, laid end to end. */
 export function buildScenes(vendor: string, year: number, slides: Slide[]): Scenes {
   let start = 0
   const place = (s: Slide, duration: number): Scene => {

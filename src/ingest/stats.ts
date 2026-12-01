@@ -6,7 +6,6 @@ export function top(items: string[], n = 5): [string, number][] {
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, n)
 }
 
-/** Top five of `items` by how often each appears. */
 export const ranking = (title: string, items: string[], unit: string): RankingSlide => ({
   kind: 'ranking',
   title,

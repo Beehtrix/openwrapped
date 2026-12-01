@@ -19,12 +19,10 @@ export type ExportOptions = {
   render: Render
   duration: number
   format: Format
-  /** Optional soundtrack, faded out at the end like the preview. */
   audio: AudioBuffer | null
   onProgress: (p: number) => void
 }
 
-/** Encodes the video frame by frame with the same renderer the preview uses. */
 export async function exportMp4({ render, duration, format, audio, onProgress }: ExportOptions) {
   const { w, h } = format
   // shortcut: WebCodecs only, no MediaRecorder fallback; add one if browsers without VideoEncoder matter.

@@ -1,4 +1,3 @@
-/** Takes export files by drag and drop or the file picker. */
 export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) => void }) {
   const pick = (files: FileList | null) => {
     if (files?.length) onFiles([...files])

@@ -4,7 +4,6 @@ import { createRenderer, type Ctx } from './render'
 import { templates } from './templates'
 import { buildScenes } from './timeline'
 
-// Records the text a frame draws. Only the canvas calls the renderer and the first template make.
 function recordingCtx() {
   const texts: string[] = []
   const ctx = {

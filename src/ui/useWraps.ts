@@ -5,7 +5,6 @@ import { errorMessage } from './errorMessage'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string }
 
-/** Reads dropped exports and wraps each vendor found. One vendor failing to parse doesn't hide the others. */
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [error, setError] = useState('')

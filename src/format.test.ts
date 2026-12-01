@@ -4,7 +4,6 @@ import { formatStat, rankingLines } from './format'
 
 const usd = { style: 'currency', currency: 'USD' } as const
 
-// The en-US cases are the ones the old regex-based countUp was pinned to.
 test('formatStat counts money up and keeps its cents', () => {
   expect(formatStat({ kind: 'stat', title: 'Spent', value: 2916.87, format: usd }, 0.5, 'en-US')).toBe('$1,458.44')
   expect(formatStat({ kind: 'stat', title: 'Spent', value: 2916.87, format: usd }, 1, 'en-US')).toBe('$2,916.87')

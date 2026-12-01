@@ -5,7 +5,6 @@ import { formatStat, rankingLines } from '../format'
 type SlideOf = { [K in Slide['kind']]: Extract<Slide, { kind: K }> }
 type SlideViews = { [K in Slide['kind']]: (slide: SlideOf[K]) => ReactNode }
 
-/** One body per slide kind; a new kind fails to compile until it has one. */
 const slideViews: SlideViews = {
   stat: (s) => (
     <>

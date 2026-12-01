@@ -5,16 +5,13 @@ import type { Template } from './templates'
 import { sceneAt, type Scene, type Scenes } from './timeline'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
-/** Draws the frame at time t. A pure function of t, so the preview and the export match frame for frame. */
 export type Render = (ctx: Ctx, t: number) => void
 
-/** What a scene renderer lays its body out with. `local` is seconds into the scene, `out` fades it at the end. */
 type Frame = { tpl: Template; w: number; h: number; u: number; maxW: number; local: number; out: number }
 
 type SceneOf = { [K in Slide['kind']]: Extract<Scene, { kind: K }> }
 type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: SceneOf[K], frame: Frame) => void }
 
-/** One canvas renderer per slide kind; a new kind fails to compile until it has one. */
 const sceneRenderers: SceneRenderers = {
   stat: (ctx, s, frame) => drawHeadline(ctx, frame, formatStat(s), s.detail ? [s.detail] : [], (p) => formatStat(s, p)),
   ranking: (ctx, s, frame) => drawHeadline(ctx, frame, s.items[0]?.label ?? '', rankingLines(s)),
@@ -43,7 +40,6 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
   return (ctx, t) => {
     tpl.background(ctx, t, w, h)
 
-    // Story-style progress bars.
     const gap = 8 * u
     const barW = (w - 80 * u - gap * (scenes.length - 1)) / scenes.length
     ctx.fillStyle = tpl.fg
@@ -71,9 +67,7 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
   }
 }
 
-/** A big value with detail lines fading in below it. `countUp` animates the value when it fits on one line. */
 function drawHeadline(ctx: Ctx, { tpl, w, h, u, maxW, local, out }: Frame, value: string, detail: string[], countUp?: (p: number) => string) {
-  // Size the value from its final text so it doesn't jump while counting up.
   let size = 200 * u
   let lines: string[]
   for (;; size *= 0.9) {
