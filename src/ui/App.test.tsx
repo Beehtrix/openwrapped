@@ -29,17 +29,17 @@ test('dropping a Netflix export shows its wrap', async () => {
   ])
 })
 
-test('a malformed Amazon currency shows an error on that wrap and keeps the page', async () => {
+test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
   render(<App />)
-  const orders = `Order ID,Order Date,Currency,Total Owed,Quantity,Order Status,Product Name
-111,2026-02-01T10:00:00Z,$,10.50,1,Closed,Socks
+  const trips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
+COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
 `
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-    target: { files: [new File([orders], 'Retail.OrderHistory.1.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+    target: { files: [new File([trips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
 
-  const amazon = (await screen.findByRole('heading', { level: 2, name: 'Amazon 2026' })).closest('section')!
-  expect(within(amazon).getByRole('alert').textContent).toMatch(/^Couldn't parse this export: .*\$/)
+  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest('section')!
+  expect(within(uber).getByRole('alert').textContent).toMatch(/^Couldn't parse this export: .*\$/)
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 

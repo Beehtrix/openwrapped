@@ -12,7 +12,7 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
       }}
     >
       {busy ? 'Reading…' : 'Drop export ZIPs here, or click to choose'}
-      <input type="file" multiple accept=".zip,.csv,.json" onChange={(e) => pick(e.target.files)} />
+      <input type="file" multiple accept=".zip,.csv" onChange={(e) => pick(e.target.files)} />
     </label>
   )
 }
