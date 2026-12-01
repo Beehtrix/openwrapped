@@ -214,7 +214,8 @@ main {
 
 .results { scroll-margin-top: var(--s3); }
 .wrap { padding-block: var(--s4) var(--s5); }
-.wrap h2 { margin: 0 0 var(--s3); font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); }
+:is(.wrap, .how) h2 { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); }
+.wrap h2 { margin: 0 0 var(--s3); }
 
 .slides {
   display: grid;
@@ -229,8 +230,8 @@ main {
   min-height: 200px;
   padding: var(--s3);
   border-radius: var(--radius-l);
-  background: var(--card, var(--c1));
-  color: var(--card-ink, var(--c1-ink));
+  background: var(--card);
+  color: var(--card-ink);
 }
 .slide h3 { margin: 0; font-family: var(--font-body); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
 .slide .value {
@@ -269,7 +270,7 @@ main {
 .callout-error { background: var(--error-bg); color: var(--error-ink); }
 
 .how { padding-block: var(--s6) 0; }
-.how h2 { margin: 0 0 var(--s2); font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); }
+.how h2 { margin: 0 0 var(--s2); }
 .how h3 { margin: 0; font-size: 1.5rem; }
 .how p { margin: 0; }
 
