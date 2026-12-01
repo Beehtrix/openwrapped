@@ -29,7 +29,7 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
           <p className="footer-mark">OpenWrapped</p>
           <p>
             Your files are read in this browser tab and never leave your device.{' '}
-            {analyticsOn() ? 'No accounts, no cookies. Anonymous page counts, no personal data.' : 'No accounts, no cookies, no tracking.'}
+            {analyticsOn() ? 'No accounts, no cookies. Anonymous page counts only.' : 'No accounts, no cookies, no tracking.'}
           </p>
           <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))}.</p>
           <p>Open source under the MIT license.</p>

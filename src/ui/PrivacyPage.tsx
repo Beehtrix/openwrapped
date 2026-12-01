@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { analyticsOn, doNotTrack, optedOut, trySaveOptOut } from '../analytics'
+import { analyticsOn, optedOut, privacySignal, trySaveOptOut } from '../analytics'
 import { vendors } from '../vendors'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
@@ -8,7 +8,8 @@ const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map
 function OptOut() {
   const [out, setOut] = useState(optedOut)
   const [saved, setSaved] = useState(true)
-  if (doNotTrack()) return <p>Your browser sends Do Not Track, so your visits are never counted. There is nothing to change.</p>
+  if (privacySignal())
+    return <p>Your browser asks sites not to track you (Do Not Track or Global Privacy Control), so your visits are never counted. There is nothing to change.</p>
   const optOut = (next: boolean) => {
     setSaved(trySaveOptOut(next))
     setOut(next)
@@ -45,11 +46,11 @@ const counted: [string, ReactNode][] = [
         <li>the page you came from</li>
         <li>your browser, operating system and device type</li>
         <li>your screen size and language</li>
-        <li>your country, worked out from your IP address</li>
+        <li>your country, region and city, worked out from your IP address</li>
       </ul>
       <p>
         Umami doesn't store your IP address. Read <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is served
-        from this site, not from Umami. To stop being counted, untick Count my visits under Your choices, or turn on Do Not Track in your browser.
+        from this site, not from Umami. To stop being counted, untick Count my visits under Your choices, or turn on Do Not Track or Global Privacy Control in your browser.
       </p>
     </>,
   ],

@@ -31,6 +31,7 @@ test('counting adds the vendored tracker once, sending page views to Umami Cloud
     doNotTrack: 'true',
     excludeSearch: 'true',
     excludeHash: 'true',
+    domains: 'openwrapped.com,www.openwrapped.com',
   })
 })
 
@@ -52,6 +53,16 @@ test("an opted-out visitor is not counted until they opt back in, using Umami's 
   expect(optedOut()).toBe(false)
   count(ID)
   expect(trackers()).toHaveLength(1)
+})
+
+test('Global Privacy Control stops counting', () => {
+  Object.defineProperty(navigator, 'globalPrivacyControl', { value: true, configurable: true })
+  try {
+    count(ID)
+    expect(trackers()).toHaveLength(0)
+  } finally {
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: undefined, configurable: true })
+  }
 })
 
 test('Do Not Track stops counting', () => {

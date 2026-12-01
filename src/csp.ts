@@ -4,7 +4,7 @@ import { UMAMI_HOST, validId } from './analytics'
 export function cspFor(umamiWebsiteId: string | undefined) {
   return [
     "default-src 'self'",
-    `connect-src ${validId(umamiWebsiteId) ? UMAMI_HOST : "'none'"}`,
+    `connect-src ${validId(umamiWebsiteId) ? `${UMAMI_HOST}/api/send` : "'none'"}`,
     "img-src 'self' data:",
     "worker-src 'self' blob:",
     "object-src 'none'",

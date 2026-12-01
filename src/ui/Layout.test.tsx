@@ -32,7 +32,8 @@ test('the footer promises no tracking only when nothing is counted', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<Layout page="faq"><main /></Layout>)
   const counted = screen.getByRole('contentinfo').textContent
-  expect(counted).toMatch(/no cookies\. Anonymous page counts, no personal data\./)
+  expect(counted).toMatch(/No accounts, no cookies\. Anonymous page counts only\./)
+  expect(counted).not.toMatch(/personal data/)
   expect(counted).not.toMatch(/no (analytics|tracking)/i)
 
   cleanup()

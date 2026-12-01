@@ -31,6 +31,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   page()
   expect(headings()).toEqual(['Who runs OpenWrapped', 'Your files', 'Analytics', 'Storage on your device', 'Your choices', 'Contact'])
   expect(screen.getByRole('link', { name: /umami's privacy policy/i }).getAttribute('href')).toBe('https://umami.is/privacy')
+  expect(screen.getByText(/your country, region and city, worked out from your IP address/)).toBeTruthy()
   expect(toggle().checked).toBe(true)
 })
 
@@ -64,7 +65,7 @@ test('a browser that sends Do Not Track is told it is never counted', () => {
   setDoNotTrack('1')
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
-  expect(screen.getByText(/do not track, so your visits are never counted/i)).toBeTruthy()
+  expect(screen.getByText(/do not track or global privacy control\), so your visits are never counted/i)).toBeTruthy()
 })
 
 test('when the browser refuses to save the opt-out, the page says it will not last', () => {

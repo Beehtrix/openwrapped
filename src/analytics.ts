@@ -1,3 +1,4 @@
+// public/umami.js is vendored. After refreshing it, check that data-errors and data-performance are still opt-in, then re-hash its header.
 const SCRIPT = 'umami.js'
 export const UMAMI_HOST = 'https://gateway.umami.is'
 // Umami's own opt-out key: the tracker checks it too, so an opt-out holds even with the tracker already on the page.
@@ -24,16 +25,19 @@ export function trySaveOptOut(out: boolean) {
   }
 }
 
-export const doNotTrack = () => navigator.doNotTrack === '1'
+export const privacySignal = () =>
+  navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl === true)
 
 export const analyticsOn = () => validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined
 
 export function count(rawId: string | undefined) {
   const id = validId(rawId)
-  if (!id || doNotTrack() || optedOut() || document.querySelector('script[data-website-id]')) return
+  if (!id || privacySignal() || optedOut() || document.querySelector('script[data-website-id]')) return
   const script = document.createElement('script')
   script.defer = true
   script.src = SCRIPT
   Object.assign(script.dataset, { websiteId: id, hostUrl: UMAMI_HOST, doNotTrack: 'true', excludeSearch: 'true', excludeHash: 'true' })
+  // The production hosts, so builds served anywhere else (previews, forks) count nothing.
+  script.dataset.domains = 'openwrapped.com,www.openwrapped.com'
   document.head.append(script)
 }

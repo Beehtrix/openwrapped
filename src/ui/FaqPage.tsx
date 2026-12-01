@@ -67,7 +67,7 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
     analyticsOn ? (
       <p>
         Page counts, with Umami Cloud: the page you opened and its title, the page you came from, your browser, operating system, device type,
-        screen size, language and country. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
+        screen size, language and approximate location (country, region and city). It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
         you used. The{' '}
         <a href={`${base}privacy.html`}>privacy page</a> has the details and a box to opt out.
       </p>

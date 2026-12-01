@@ -9,7 +9,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-expect-error`, `eslint-disable`
 - No unimplemented stubs: `throw new Error('Not implemented')`, empty `catch {}` that swallows an error the user should see
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message
-- No network calls from app code except Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track. File contents, file names, parsed data and vendor names never go to analytics. The build CSP allows only the Umami Cloud host(s) beyond `'self'` (today `connect-src https://gateway.umami.is`; the tracker is vendored, so `script-src` stays `'self'`), and stays `connect-src 'none'` when no ID is set. Privacy is the product.
+- No network calls from app code except Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global Privacy Control. File contents, file names, parsed data and vendor names never go to analytics. The build CSP allows only the Umami Cloud host(s) beyond `'self'` (today `connect-src https://gateway.umami.is/api/send`, the one endpoint the tracker posts to; the tracker is vendored, so `script-src` stays `'self'`, and its `data-domains` limits counting to openwrapped.com), and stays `connect-src 'none'` when no ID is set. Privacy is the product.
 - No secrets in source
 - This file does not get weakened to make a change pass
 
