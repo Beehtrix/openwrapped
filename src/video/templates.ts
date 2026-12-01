@@ -1,4 +1,4 @@
-import type { Ctx } from './scenes'
+import type { Ctx } from './render'
 
 export type Template = {
   name: string

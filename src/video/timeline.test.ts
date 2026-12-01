@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { buildScenes, sceneAt, totalDuration } from './scenes'
+import { buildScenes, sceneAt, totalDuration } from './timeline'
 
 test('scenes are laid end to end with intro and outro', () => {
   const scenes = buildScenes('Uber', 2026, [{ kind: 'stat', title: 'Rides', value: 110 }])

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Slide } from './domain'
-import { exportMp4, formats, playAudio } from './video/export'
-import { buildScenes, drawFrame, totalDuration } from './video/scenes'
+import { playAudio } from './video/audio'
+import { exportMp4 } from './video/encode'
+import { formats } from './video/formats'
+import { createRenderer } from './video/render'
 import { templates } from './video/templates'
+import { buildScenes, totalDuration } from './video/timeline'
 
 export function Video({ vendor, year, slides }: { vendor: string; year: number; slides: Slide[] }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
@@ -18,12 +21,13 @@ export function Video({ vendor, year, slides }: { vendor: string; year: number; 
   const audioCtx = useRef<AudioContext | null>(null)
   const getAudioCtx = () => (audioCtx.current ??= new AudioContext())
 
+  const render = useMemo(() => createRenderer(scenes, template, format), [scenes, template, format])
   const draw = useCallback(
     (t: number) => {
       const ctx = canvas.current?.getContext('2d')
-      if (ctx) drawFrame(ctx, t, scenes, template, format.w, format.h)
+      if (ctx) render(ctx, t)
     },
-    [scenes, template, format],
+    [render],
   )
 
   // Still frame whenever settings change while paused.
@@ -70,7 +74,7 @@ export function Video({ vendor, year, slides }: { vendor: string; year: number; 
     setError('')
     setProgress(0)
     try {
-      const blob = await exportMp4((ctx, t) => drawFrame(ctx, t, scenes, template, format.w, format.h), duration, format.w, format.h, audio?.buffer ?? null, setProgress)
+      const blob = await exportMp4({ render, duration, format, audio: audio?.buffer ?? null, onProgress: setProgress })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = `${vendor}-${year}-wrapped.mp4`.toLowerCase()

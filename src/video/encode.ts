@@ -8,40 +8,25 @@ import {
   Output,
   QUALITY_HIGH,
 } from 'mediabunny'
-import type { Ctx } from './scenes'
-
-export type Format = { name: string; w: number; h: number }
-
-export const formats: [Format, ...Format[]] = [
-  { name: '9:16 (Stories, TikTok)', w: 1080, h: 1920 },
-  { name: '1:1 (Feed)', w: 1080, h: 1080 },
-  { name: '16:9 (YouTube)', w: 1920, h: 1080 },
-]
+import { playAudio } from './audio'
+import type { Format } from './formats'
+import type { Render } from './render'
 
 const FPS = 30
 const SAMPLE_RATE = 48000
 
-/** Plays the track from `from` seconds, fading out at the video's end. Shared by preview and export. */
-export function playAudio(ctx: BaseAudioContext, buffer: AudioBuffer, from: number, duration: number) {
-  const left = duration - from
-  const src = ctx.createBufferSource()
-  const gain = ctx.createGain()
-  src.buffer = buffer
-  gain.gain.setValueAtTime(1, ctx.currentTime + Math.max(0, left - 1.5))
-  gain.gain.linearRampToValueAtTime(0, ctx.currentTime + left)
-  src.connect(gain).connect(ctx.destination)
-  src.start(ctx.currentTime, from, left)
-  return src
+export type ExportOptions = {
+  render: Render
+  duration: number
+  format: Format
+  /** Optional soundtrack, faded out at the end like the preview. */
+  audio: AudioBuffer | null
+  onProgress: (p: number) => void
 }
 
-export async function exportMp4(
-  draw: (ctx: Ctx, t: number) => void,
-  duration: number,
-  w: number,
-  h: number,
-  audio: AudioBuffer | null,
-  onProgress: (p: number) => void,
-) {
+/** Encodes the video frame by frame with the same renderer the preview uses. */
+export async function exportMp4({ render, duration, format, audio, onProgress }: ExportOptions) {
+  const { w, h } = format
   // shortcut: WebCodecs only, no MediaRecorder fallback; add one if browsers without VideoEncoder matter.
   if (typeof VideoEncoder === 'undefined') throw new Error("This browser can't encode video. Try a recent Chrome, Edge or Safari.")
   const videoCodec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: w, height: h })
@@ -68,7 +53,7 @@ export async function exportMp4(
     await output.start()
     const frames = Math.ceil(duration * FPS)
     for (let i = 0; i < frames; i++) {
-      draw(ctx, i / FPS)
+      render(ctx, i / FPS)
       await video.add(i / FPS, 1 / FPS)
       onProgress((i + 1) / frames)
     }
