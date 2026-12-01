@@ -117,7 +117,7 @@ test('a corrupt ZIP says the file could not be read', async () => {
 })
 
 const violations = async () =>
-  (await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+  (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 
 test('the page has no axe violations before and after a drop', async () => {
   render(<App />)
