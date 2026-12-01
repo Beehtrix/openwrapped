@@ -80,7 +80,8 @@ const unreadable = () => new Error("GitHub sent an answer this page can't read."
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
 function totalCount(body: unknown) {
-  if (isRecord(body) && typeof body.total_count === 'number') return body.total_count
+  const total = isRecord(body) ? body.total_count : undefined
+  if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) return total
   throw unreadable()
 }
 
@@ -89,8 +90,9 @@ function commitOf(item: unknown): Activity['sample'][number] {
   const date = isRecord(author) && typeof author.date === 'string' ? author.date : ''
   const clock = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.exec(date)?.[0]
   const repo = isRecord(item) && isRecord(item.repository) ? item.repository.full_name : undefined
-  if (!clock || typeof repo !== 'string') throw unreadable()
-  return { wallClock: new Date(clock), repo }
+  const wallClock = new Date(clock ?? NaN)
+  if (Number.isNaN(wallClock.getTime()) || typeof repo !== 'string') throw unreadable()
+  return { wallClock, repo }
 }
 
 function commitPage(body: unknown) {
@@ -105,7 +107,10 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
   const json = async (path: string): Promise<unknown> => {
     let res: Response
     try {
-      res = await get(`${api}${path}`, { headers: { Accept: 'application/vnd.github+json' } })
+      res = await get(`${api}${path}`, {
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store',
+      })
     } catch {
       throw new Error("Couldn't reach GitHub.")
     }
@@ -113,7 +118,11 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     if (res.status === 403 || res.status === 429)
       throw new Error("GitHub's limit for signed-out lookups was hit. Try again in a minute.")
     if (!res.ok) throw new Error(`GitHub answered ${res.status}.`)
-    return res.json()
+    try {
+      return await res.json()
+    } catch {
+      throw unreadable()
+    }
   }
 
   const user = await json(`/users/${encodeURIComponent(handle)}`)

@@ -148,8 +148,9 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   const lookups = screen.getByRole('heading', { level: 2, name: 'GitHub lookups' })
     .nextElementSibling?.textContent
   expect(lookups).toMatch(/only the handle and the year/)
-  expect(lookups).toMatch(/sees your IP address/)
-  expect(lookups).toMatch(/not stored and not counted/)
+  expect(lookups).toMatch(/sees your IP address and that the request came from OpenWrapped/)
+  expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
+  expect(lookups).not.toMatch(/it's gone/)
   expect(screen.getByText(/except GitHub's API,/)).toBeTruthy()
 })
 

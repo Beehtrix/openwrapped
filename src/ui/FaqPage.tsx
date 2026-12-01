@@ -73,8 +73,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         <p>
           No. Your browser reads the files in this tab and builds the slides and the video there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
-          A GitHub lookup sends the handle you type to GitHub, which sees your IP address like any
-          visit to github.com.
+          A GitHub lookup sends the handle you type to GitHub, which sees your IP address and that
+          the request came from OpenWrapped, as with any site that uses its API.
         </p>
         <p>
           The page's security policy also tells your browser to block connections to other servers

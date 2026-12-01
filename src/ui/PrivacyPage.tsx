@@ -130,14 +130,17 @@ export function PrivacyPage() {
           <p>
             If you type a GitHub handle, your browser asks GitHub's public API (api.github.com)
             about that handle's public activity in {year}. The requests carry only the handle and
-            the year: no files and nothing read from them. GitHub sees your IP address, as it does
-            on any visit to github.com. Read{' '}
+            the year: no files and nothing read from them. GitHub sees your IP address and that the
+            request came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
               GitHub's privacy statement
             </a>
             .
           </p>
-          <p>The handle is not stored and not counted. Close the tab and it's gone.</p>
+          <p>
+            OpenWrapped doesn't store or count the handle. Your browser may remember what you type
+            in forms, as on any site.
+          </p>
         </>
       ),
     },

@@ -111,15 +111,15 @@ const commitPage = (total: number, items: unknown[]) => ({
 })
 const issueCount = (total: number) => ({ total_count: total, incomplete_results: false, items: [] })
 
-type Reply = { status: number; body?: unknown } | 'offline'
+type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
 
 function stubFetch(answer: (url: string) => Reply) {
-  const calls: { url: string; accept: string | null }[] = []
+  const calls: { url: string; accept: string | null; cache?: RequestCache }[] = []
   const get = async (url: string, init: RequestInit) => {
-    calls.push({ url, accept: new Headers(init.headers).get('Accept') })
+    calls.push({ url, accept: new Headers(init.headers).get('Accept'), cache: init.cache })
     const reply = answer(url)
     if (reply === 'offline') throw new TypeError('Failed to fetch')
-    return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status })
+    return new Response(reply.raw ?? JSON.stringify(reply.body ?? {}), { status: reply.status })
   }
   return { get, calls }
 }
@@ -163,6 +163,12 @@ test("a lookup asks for the user, the year's commits and the PR and issue counts
     'https://api.github.com/users/octocat',
   ])
   expect(calls.every((c) => c.accept === 'application/vnd.github+json')).toBe(true)
+})
+
+test("lookups ask the browser not to keep GitHub's answers, which name the handle, in its cache", async () => {
+  const { get, calls } = github([{ total: 0, items: [] }])
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls.map((c) => c.cache)).toEqual(['no-store', 'no-store', 'no-store', 'no-store'])
 })
 
 test('searches use the login GitHub returns, not the letter case that was typed', async () => {
@@ -254,12 +260,22 @@ test.each([
   ['a user without a login', { id: 1 }, commitPage(0, [])],
   ['a commit page without items', user, { total_count: 3 }],
   ['a commit without a date', user, commitPage(1, [{ full_name: 'a/b' }])],
+  ['a negative total', user, commitPage(-1, [])],
+  ['a fractional total', user, commitPage(1.5, [])],
+  ['an impossible commit date', user, commitPage(1, [commitItem('2026-99-99T99:99:99Z')])],
 ])('%s is reported as an answer the page cannot read', async (_, userBody, commitsBody) => {
   const { get } = stubFetch((url) =>
     url.includes('/users/')
       ? { status: 200, body: userBody }
       : { status: 200, body: url.includes('commits') ? commitsBody : issueCount(0) },
   )
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    "GitHub sent an answer this page can't read.",
+  )
+})
+
+test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
+  const { get } = stubFetch(() => ({ status: 200, raw: '<html>Unicorn!</html>' }))
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
     "GitHub sent an answer this page can't read.",
   )

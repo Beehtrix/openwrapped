@@ -648,10 +648,13 @@ test('a lookup sends the handle only to GitHub and leaves the page address alone
   try {
     render(<App />)
     const address = location.href
+    const title = document.title
     lookUp('octocat')
     await sectionNamed('GitHub 2026')
     expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
+    // Umami reads only the page's address and title, so neither may carry the handle.
     expect(location.href).toBe(address)
+    expect(document.title).toBe(title)
   } finally {
     vi.unstubAllGlobals()
   }
