@@ -32,7 +32,7 @@ test('the footer promises no tracking only when nothing is counted', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<Layout page="faq"><main /></Layout>)
   const counted = screen.getByRole('contentinfo').textContent
-  expect(counted).toMatch(/No accounts, no cookies\. Anonymous page counts only\./)
+  expect(counted).toMatch(/No accounts, no cookies, page counts only\./)
   expect(counted).not.toMatch(/personal data/)
   expect(counted).not.toMatch(/no (analytics|tracking)/i)
 
@@ -43,12 +43,27 @@ test('the footer promises no tracking only when nothing is counted', () => {
 })
 
 test('the current page is marked in the header and the footer, and nothing else is', () => {
+  const current = () =>
+    screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('aria-current') === 'page')
+      .map((a) => [a.textContent, a.closest('header, footer')!.tagName])
   render(<Layout page="privacy"><main /></Layout>)
-  const current = screen.getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page')
-  expect(current.map((a) => [a.textContent, a.closest('header, footer')!.tagName])).toEqual([
+  expect(current()).toEqual([
     ['Privacy', 'HEADER'],
     ['Privacy', 'FOOTER'],
   ])
+
+  cleanup()
+  render(<Layout page="faq"><main /></Layout>)
+  expect(current()).toEqual([
+    ['FAQ', 'HEADER'],
+    ['FAQ', 'FOOTER'],
+  ])
+
+  cleanup()
+  render(<Layout page="home"><main /></Layout>)
+  expect(current()).toEqual([])
 })
 
 test('on the home page the wordmark is not a link, so clicking it cannot reload away a wrap', () => {

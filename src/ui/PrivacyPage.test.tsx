@@ -9,6 +9,7 @@ const page = () => render(<Layout page="privacy"><PrivacyPage /></Layout>)
 const toggle = () => screen.getByRole<HTMLInputElement>('checkbox', { name: /count my visits/i })
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 const setDoNotTrack = (value: string | null) => Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
+const setGlobalPrivacyControl = (value: boolean | undefined) => Object.defineProperty(navigator, 'globalPrivacyControl', { value, configurable: true })
 const violations = async () => (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 
 afterEach(() => {
@@ -17,6 +18,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
   setDoNotTrack(null)
+  setGlobalPrivacyControl(undefined)
 })
 
 test('the privacy page names its date and how to reach a person', () => {
@@ -32,6 +34,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   expect(headings()).toEqual(['Who runs OpenWrapped', 'Your files', 'Analytics', 'Storage on your device', 'Your choices', 'Contact'])
   expect(screen.getByRole('link', { name: /umami's privacy policy/i }).getAttribute('href')).toBe('https://umami.is/privacy')
   expect(screen.getByText(/your country, region and city, worked out from your IP address/)).toBeTruthy()
+  expect(screen.getByText(/page views from one browser count as one visitor for about a month/)).toBeTruthy()
   expect(toggle().checked).toBe(true)
 })
 
@@ -63,6 +66,14 @@ test('opting out sticks across page loads and can be switched back', () => {
 test('a browser that sends Do Not Track is told it is never counted', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   setDoNotTrack('1')
+  page()
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  expect(screen.getByText(/do not track or global privacy control\), so your visits are never counted/i)).toBeTruthy()
+})
+
+test('a browser that sends Global Privacy Control is told it is never counted', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  setGlobalPrivacyControl(true)
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(screen.getByText(/do not track or global privacy control\), so your visits are never counted/i)).toBeTruthy()

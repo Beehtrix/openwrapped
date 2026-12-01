@@ -47,6 +47,10 @@ const counted: [string, ReactNode][] = [
         <li>your browser, operating system and device type</li>
         <li>your screen size and language</li>
         <li>your country, region and city, worked out from your IP address</li>
+        <li>
+          a visitor ID Umami works out from a hash of your IP address and browser, so page views from one browser count as one visitor for
+          about a month; nothing for it is stored on your device
+        </li>
       </ul>
       <p>
         Umami doesn't store your IP address. Read <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is served

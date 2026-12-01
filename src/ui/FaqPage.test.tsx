@@ -56,7 +56,7 @@ test('the FAQ page has no axe violations, with page counting on and off', async 
 test('the analytics answer names Umami only when page counting is on', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<FaqPage />)
-  expect(answerTo('What does the analytics collect?').textContent).toMatch(/Umami Cloud.*no cookies/)
+  expect(answerTo('What does the analytics collect?').textContent).toMatch(/Umami Cloud.*one visitor for about a month.*no cookies/)
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
