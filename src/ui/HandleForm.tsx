@@ -2,6 +2,12 @@ import { useId, useState } from 'react'
 
 import { type Handle, parseHandle } from '../vendors/github'
 
+const problems = {
+  empty: 'Type your GitHub handle.',
+  malformed:
+    "A GitHub handle is up to 39 letters, digits and single hyphens, and doesn't start or end with a hyphen.",
+}
+
 export function HandleForm({
   busy,
   onHandle,
@@ -9,17 +15,20 @@ export function HandleForm({
   busy: boolean
   onHandle: (handle: Handle) => void
 }) {
-  const [invalid, setInvalid] = useState(false)
+  const [problem, setProblem] = useState<keyof typeof problems>()
   const id = useId()
   return (
     <form
       className="handle"
+      aria-busy={busy || undefined}
       onSubmit={(e) => {
         e.preventDefault()
         if (busy) return
-        const handle = parseHandle(String(new FormData(e.currentTarget).get('handle') ?? ''))
-        setInvalid(!handle)
-        if (handle) onHandle(handle)
+        const raw = String(new FormData(e.currentTarget).get('handle') ?? '')
+        const handle = parseHandle(raw)
+        if (!handle) return setProblem(raw.trim() ? 'malformed' : 'empty')
+        setProblem(undefined)
+        onHandle(handle)
       }}
     >
       <label htmlFor={`${id}-input`}>Or use your GitHub handle</label>
@@ -31,20 +40,29 @@ export function HandleForm({
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? `${id}-error` : undefined}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? `${id}-error` : undefined}
+          onChange={() => setProblem(undefined)}
         />
         {/* aria-disabled, not disabled, so the button keeps focus while GitHub answers. */}
-        <button type="submit" className="button primary" aria-disabled={busy || undefined}>
-          {busy ? 'Looking up…' : 'Look up'}
+        <button
+          type="submit"
+          className="button primary handle-button"
+          aria-disabled={busy || undefined}
+        >
+          {/* Both labels share one grid cell, so the button is always as wide as the longer one. */}
+          <span aria-hidden={busy || undefined}>Look up</span>
+          <span aria-hidden={!busy || undefined}>Looking up…</span>
         </button>
       </div>
-      {invalid && (
+      {problem && (
         <p id={`${id}-error`} role="alert" className="handle-error">
-          A GitHub handle is up to 39 letters, digits and single hyphens, and doesn't start or end
-          with a hyphen.
+          {problems[problem]}
         </p>
       )}
+      <p role="status" className="visually-hidden">
+        {busy ? 'Looking up your GitHub activity…' : ''}
+      </p>
     </form>
   )
 }

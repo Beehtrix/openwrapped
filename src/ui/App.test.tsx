@@ -600,6 +600,38 @@ test('the lookup button says it is looking while GitHub answers', async () => {
   expect(screen.getByRole('button', { name: 'Look up' })).toBeTruthy()
 })
 
+test('a lookup in progress is announced, and the announcement ends with it', async () => {
+  stubGithub()
+  render(<App />)
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('')
+  lookUp('octocat')
+  expect(status.textContent).toBe('Looking up your GitHub activity…')
+  expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
+  await sectionNamed('GitHub 2026')
+  expect(status.textContent).toBe('')
+})
+
+test('an empty submit asks for a handle instead of quoting the rules', () => {
+  render(<App />)
+  lookUp('  ')
+  expect(screen.getByRole('alert').textContent).toBe('Type your GitHub handle.')
+})
+
+test('typing after a refused handle clears the error until the next submit', () => {
+  render(<App />)
+  lookUp('-bad')
+  const field = screen.getByLabelText('Or use your GitHub handle')
+  fireEvent.change(field, { target: { value: '-bad-' } })
+  expect(field.getAttribute('aria-invalid')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('the hero caption does not say slides come only from files', () => {
+  render(<App />)
+  expect(screen.getByText('Example slides. Yours come from your own data.')).toBeTruthy()
+})
+
 test.each([
   ['an unknown user', { userStatus: 404 }, 'No GitHub user named octocat.'],
   [

@@ -256,7 +256,7 @@ main {
 
 .handle {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--s1);
   margin-top: var(--s3);
 }
 .handle label {
@@ -264,11 +264,11 @@ main {
 }
 .handle-row {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--s1);
 }
 .handle input {
-  flex: 1 1 12rem;
+  flex: 1;
+  width: 0;
   min-width: 0;
   padding: 0.65rem 1.1rem;
   border: 2px solid var(--line);
@@ -280,9 +280,20 @@ main {
 }
 .handle input::placeholder {
   color: var(--muted);
+  font-weight: 400;
 }
 .handle input[aria-invalid='true'] {
   border-color: var(--error-ink);
+}
+.handle .handle-button {
+  display: inline-grid;
+  flex: none;
+}
+.handle-button > span {
+  grid-area: 1 / 1;
+}
+.handle-button > [aria-hidden='true'] {
+  visibility: hidden;
 }
 .handle .button[aria-disabled='true'] {
   cursor: progress;
@@ -842,11 +853,11 @@ summary:hover {
   color: var(--ink);
   border-color: var(--line);
 }
-.button:hover:not(:disabled),
+.button:hover:not(:disabled, [aria-disabled='true']),
 .field.file:hover .button {
   transform: translateY(-2px);
 }
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.97);
 }
 .button:disabled,
