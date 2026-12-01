@@ -15,9 +15,12 @@
         "noUselessTypeConstraint": "error"
       },
       "correctness": {
-        "noUnusedFunctionParameters": "error",
+        "noUnusedFunctionParameters": {
+          "level": "error",
+          "options": { "ignoreRestSiblings": false }
+        },
         "noUnusedImports": "error",
-        "noUnusedVariables": "error",
+        "noUnusedVariables": { "level": "error", "options": { "ignoreRestSiblings": false } },
         "useExhaustiveDependencies": "error",
         "useHookAtTopLevel": "error"
       },
