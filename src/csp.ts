@@ -1,8 +1,8 @@
 import { UMAMI_HOST, validId } from './analytics'
 
-// Paths, not the whole host: these three only answer reads, so compromised code can't post files to GitHub.
+// Exact paths, not the host or a prefix: GitHub defines only GET on these three, so compromised code can't post files to GitHub.
 const github = [
-  'https://api.github.com/users/',
+  'https://api.github.com/search/users',
   'https://api.github.com/search/commits',
   'https://api.github.com/search/issues',
 ].join(' ')

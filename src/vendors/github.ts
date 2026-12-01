@@ -111,18 +111,20 @@ function commitPage(body: unknown) {
 type Get = (url: string, init: RequestInit) => Promise<Response>
 
 export async function fetchGithub(handle: Handle, year: number, get: Get): Promise<Slide[]> {
-  const json = async (path: string): Promise<unknown> => {
+  const noSuchUser = new Error(`No GitHub user named ${handle}.`)
+  const json = async (path: string, missing?: Error): Promise<unknown> => {
     let res: Response
     try {
       res = await get(`${api}${path}`, {
         headers: { Accept: 'application/vnd.github+json' },
         cache: 'no-store',
+        redirect: 'error',
         signal: AbortSignal.timeout(15_000),
       })
     } catch {
       throw new Error("Couldn't reach GitHub.")
     }
-    if (res.status === 404) throw new Error(`No GitHub user named ${handle}.`)
+    if (missing && (res.status === 404 || res.status === 422)) throw missing
     if (res.status === 403 || res.status === 429) throw new RateLimited()
     if (!res.ok) throw new Error(`GitHub answered ${res.status}.`)
     try {
@@ -132,9 +134,16 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     }
   }
 
-  const user = await json(`/users/${encodeURIComponent(handle)}`)
+  // Search, not /users/{h}: connect-src can then list exact read-only paths, and /users/ has write endpoints under it.
+  const users = await json(
+    `/search/users?q=user:${encodeURIComponent(handle)}&per_page=1`,
+    noSuchUser, // GitHub answers 422 when user: names no account
+  )
+  if (!isRecord(users) || !Array.isArray(users.items)) throw unreadable()
+  const user: unknown = users.items[0]
+  if (user === undefined) throw noSuchUser
   const login = parseHandle(isRecord(user) && typeof user.login === 'string' ? user.login : '')
-  if (!login) throw unreadable()
+  if (!login || login.toLowerCase() !== handle.toLowerCase()) throw unreadable()
   if (isRecord(user) && user.type === 'Organization')
     throw new Error(`${login} is an organization. Type a person's GitHub handle.`)
   const author = `author:${encodeURIComponent(login)}`

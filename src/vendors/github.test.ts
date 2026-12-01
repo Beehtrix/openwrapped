@@ -107,7 +107,12 @@ test('a year with no commits, pull requests or issues gives no slides', () => {
   expect(githubSlides({ commits: 0, sample: [], pulls: 0, issues: 0 })).toEqual([])
 })
 
-const user = { login: 'octocat', id: 583231, type: 'User', public_repos: 8 }
+const found = (...items: unknown[]) => ({
+  total_count: items.length,
+  incomplete_results: false,
+  items,
+})
+const user = found({ login: 'octocat', id: 583231, type: 'User', score: 1 })
 const commitItem = (date: string, repo = 'octocat/Hello-World') => ({
   sha: '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d',
   commit: {
@@ -151,7 +156,7 @@ type Page = { total: number; items: unknown[] } | { status: number }
 
 const github = (pages: Page[], prs = 3, issues = 1) =>
   stubFetch((url) => {
-    if (url.endsWith('/users/octocat')) return { status: 200, body: user }
+    if (url.includes('/search/users')) return { status: 200, body: user }
     if (url.includes('type:pr')) return { status: 200, body: issueCount(prs) }
     if (url.includes('type:issue')) return { status: 200, body: issueCount(issues) }
     const page = Number(new URL(url).searchParams.get('page'))
@@ -176,7 +181,7 @@ test("a lookup asks for the user, the year's commits and the PR and issue counts
     'https://api.github.com/search/commits?q=author:octocat+author-date:2026-01-01..2026-12-31&sort=author-date&per_page=100&page=1',
     'https://api.github.com/search/issues?q=author:octocat+type:issue+created:2026-01-01..2026-12-31&per_page=1',
     'https://api.github.com/search/issues?q=author:octocat+type:pr+created:2026-01-01..2026-12-31&per_page=1',
-    'https://api.github.com/users/octocat',
+    'https://api.github.com/search/users?q=user:octocat&per_page=1',
   ])
   expect(calls.every((c) => c.accept === 'application/vnd.github+json')).toBe(true)
 })
@@ -189,7 +194,7 @@ test("lookups ask the browser not to keep GitHub's answers, which name the handl
 
 test('searches use the login GitHub returns, not the letter case that was typed', async () => {
   const { get, calls } = stubFetch((url) =>
-    url.endsWith('/users/OctoCat')
+    url.includes('/search/users?q=user:OctoCat&')
       ? { status: 200, body: user }
       : { status: 200, body: url.includes('commits') ? commitPage(0, []) : issueCount(0) },
   )
@@ -241,7 +246,11 @@ test('after the first page, the remaining commit pages are asked for together', 
     if (later) most = Math.max(most, ++inFlight)
     await new Promise((r) => setTimeout(r, 5))
     if (later) inFlight--
-    const body = url.includes('/users/') ? user : url.includes('commits') ? page : issueCount(0)
+    const body = url.includes('/search/users')
+      ? user
+      : url.includes('commits')
+        ? page
+        : issueCount(0)
     return new Response(JSON.stringify(body))
   }
   await fetchGithub(handle('octocat'), 2026, get)
@@ -282,7 +291,18 @@ test('a heavy year reads at most five commit pages, eight requests in all, and s
 })
 
 test('an unknown user says so and spends no search requests', async () => {
-  const { get, calls } = stubFetch(() => ({ status: 404, body: { message: 'Not Found' } }))
+  const { get, calls } = stubFetch(() => ({
+    status: 422,
+    body: { message: 'Validation Failed', errors: [{ code: 'invalid' }] },
+  }))
+  await expect(fetchGithub(handle('nobody-here'), 2026, get)).rejects.toThrow(
+    'No GitHub user named nobody-here.',
+  )
+  expect(calls).toHaveLength(1)
+})
+
+test('a user search that finds no one also says there is no such user', async () => {
+  const { get, calls } = stubFetch(() => ({ status: 200, body: found() }))
   await expect(fetchGithub(handle('nobody-here'), 2026, get)).rejects.toThrow(
     'No GitHub user named nobody-here.',
   )
@@ -291,7 +311,7 @@ test('an unknown user says so and spends no search requests', async () => {
 
 test.each([403, 429])('a %i from GitHub says the signed-out limit was hit', async (status) => {
   const { get } = stubFetch((url) =>
-    url.includes('/users/')
+    url.includes('/search/users')
       ? { status: 200, body: user }
       : { status, body: { message: 'API rate limit exceeded' } },
   )
@@ -308,7 +328,9 @@ test('a rate limit on the user request spends no search requests', async () => {
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
     "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
   )
-  expect(calls.map((c) => c.url)).toEqual(['https://api.github.com/users/octocat'])
+  expect(calls.map((c) => c.url)).toEqual([
+    'https://api.github.com/search/users?q=user:octocat&per_page=1',
+  ])
 })
 
 test('any other failing status is named', async () => {
@@ -322,7 +344,13 @@ test('a network failure says GitHub could not be reached', async () => {
 })
 
 test.each([
-  ['a user without a login', { id: 1 }, commitPage(0, [])],
+  ['a user without a login', found({ id: 1 }), commitPage(0, [])],
+  ['a user search without items', { total_count: 1 }, commitPage(0, [])],
+  [
+    'a user search that found someone else',
+    found({ login: 'octocats', type: 'User' }),
+    commitPage(0, []),
+  ],
   ['a commit page without items', user, { total_count: 3 }],
   [
     'a commit without a date',
@@ -339,7 +367,7 @@ test.each([
   ['an impossible commit date', user, commitPage(1, [commitItem('2026-99-99T99:99:99Z')])],
 ])('%s is reported as an answer the page cannot read', async (_, userBody, commitsBody) => {
   const { get } = stubFetch((url) =>
-    url.includes('/users/')
+    url.includes('/search/users')
       ? { status: 200, body: userBody }
       : { status: 200, body: url.includes('commits') ? commitsBody : issueCount(0) },
   )
@@ -358,7 +386,7 @@ test('an answer that is not JSON is reported as unreadable, not as a parser erro
 test('an organization handle says so and spends no search requests', async () => {
   const { get, calls } = stubFetch(() => ({
     status: 200,
-    body: { login: 'github', id: 9919, type: 'Organization' },
+    body: found({ login: 'github', id: 9919, type: 'Organization' }),
   }))
   await expect(fetchGithub(handle('github'), 2026, get)).rejects.toThrow(
     "github is an organization. Type a person's GitHub handle.",

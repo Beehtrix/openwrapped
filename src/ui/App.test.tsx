@@ -512,7 +512,11 @@ test('Save image waits for the fonts that cover its text, then downloads the sha
   }
 })
 
-const githubUser = { login: 'octocat', id: 583231 }
+const githubUser = {
+  total_count: 1,
+  incomplete_results: false,
+  items: [{ login: 'octocat', id: 583231, type: 'User' }],
+}
 const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
   total_count: n,
   incomplete_results: false,
@@ -538,7 +542,7 @@ function stubGithub({
     urls.push(url)
     if (offline) throw new TypeError('Failed to fetch')
     if (hang) return new Promise<Response>(() => {})
-    if (url.includes('/users/'))
+    if (url.includes('/search/users'))
       return new Response(JSON.stringify(userStatus === 200 ? githubUser : {}), {
         status: userStatus,
       })
@@ -633,7 +637,7 @@ test('the hero caption does not say slides come only from files', () => {
 })
 
 test.each([
-  ['an unknown user', { userStatus: 404 }, 'No GitHub user named octocat.'],
+  ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat.'],
   [
     'a rate limit',
     { searchStatus: 403 },
@@ -653,7 +657,7 @@ test.each([
 })
 
 test('a lookup that works clears the alert an earlier one left', async () => {
-  stubGithub({ userStatus: 404 })
+  stubGithub({ userStatus: 422 })
   render(<App />)
   lookUp('octocat')
   await screen.findByRole('alert')
@@ -673,7 +677,7 @@ test('submitting again while a lookup runs starts no second lookup', async () =>
   assert(form)
   fireEvent.submit(form)
   await new Promise((r) => setTimeout(r, 20))
-  expect(urls.filter((u) => u.includes('/users/'))).toHaveLength(1)
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
 })
 
 test('a handle with no public activity in the year shows an empty GitHub wrap and no video', async () => {
