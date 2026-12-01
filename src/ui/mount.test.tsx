@@ -17,13 +17,13 @@ afterEach(() => {
 
 test('loading a page with a website ID counts it once', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
-  mount(<main />)
+  mount('faq', <main />)
   expect(trackers()).toHaveLength(1)
 })
 
 test('loading a page after opting out counts nothing', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   localStorage.setItem('umami.disabled', '1')
-  mount(<main />)
+  mount('faq', <main />)
   expect(trackers()).toHaveLength(0)
 })

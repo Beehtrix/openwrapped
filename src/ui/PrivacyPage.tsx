@@ -8,7 +8,7 @@ const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map
 function OptOut() {
   const [out, setOut] = useState(optedOut)
   const [saved, setSaved] = useState(true)
-  if (doNotTrack()) return <p>Your browser sends Do Not Track, so your visits are never counted. There is nothing to switch.</p>
+  if (doNotTrack()) return <p>Your browser sends Do Not Track, so your visits are never counted. There is nothing to change.</p>
   const optOut = (next: boolean) => {
     setSaved(trySaveOptOut(next))
     setOut(next)
@@ -49,7 +49,7 @@ const counted: [string, ReactNode][] = [
       </ul>
       <p>
         Umami doesn't store your IP address. Read <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is served
-        from this site, not from Umami. To stop being counted, use the switch under Your choices, or turn on Do Not Track in your browser.
+        from this site, not from Umami. To stop being counted, untick Count my visits under Your choices, or turn on Do Not Track in your browser.
       </p>
     </>,
   ],

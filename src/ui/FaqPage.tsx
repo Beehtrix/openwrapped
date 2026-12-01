@@ -20,11 +20,13 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
     'Which services work?',
     <>
       <p>These, for now:</p>
-      <ul>
-        {names.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
+      <div className="chips">
+        <ul>
+          {names.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </div>
     </>,
   ],
   [
@@ -64,10 +66,10 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
     'What does the analytics collect?',
     analyticsOn ? (
       <p>
-        Page counts, with Umami Cloud: the page you opened, the page you came from, your browser, device type, screen size, language and
-        country. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
+        Page counts, with Umami Cloud: the page you opened and its title, the page you came from, your browser, operating system, device type,
+        screen size, language and country. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
         you used. The{' '}
-        <a href={`${base}privacy.html`}>privacy page</a> has the details and a switch to opt out.
+        <a href={`${base}privacy.html`}>privacy page</a> has the details and a box to opt out.
       </p>
     ) : (
       <p>
@@ -87,6 +89,7 @@ export function FaqPage() {
   return (
     <main className="doc">
       <h1>Questions, answered.</h1>
+      <p className="lede">What people ask before they drop a file in.</p>
       {faq(analyticsOn()).map(([q, a]) => (
         <div key={q} className="qa">
           <h2>{q}</h2>

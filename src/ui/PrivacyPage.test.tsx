@@ -5,7 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
-const page = () => render(<Layout><PrivacyPage /></Layout>)
+const page = () => render(<Layout page="privacy"><PrivacyPage /></Layout>)
 const toggle = () => screen.getByRole<HTMLInputElement>('checkbox', { name: /count my visits/i })
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 const setDoNotTrack = (value: string | null) => Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })

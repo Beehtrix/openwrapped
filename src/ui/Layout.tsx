@@ -4,15 +4,23 @@ import { vendors } from '../vendors'
 
 const base = import.meta.env.BASE_URL
 
-export function Layout({ children }: { children: ReactNode }) {
+export type Page = 'home' | 'faq' | 'privacy'
+
+export function Layout({ page, children }: { page: Page; children: ReactNode }) {
+  const link = (to: Exclude<Page, 'home'>, label: string) => (
+    <a href={`${base}${to}.html`} aria-current={page === to ? 'page' : undefined}>
+      {label}
+    </a>
+  )
   return (
     <>
       <header className="site-header">
-        <a className="wordmark" href={base}>OpenWrapped</a>
+        {/* On the home page a link would reload it and drop any wraps already made. */}
+        {page === 'home' ? <span className="wordmark">OpenWrapped</span> : <a className="wordmark" href={base}>OpenWrapped</a>}
         <nav aria-label="Site">
           <a href={`${base}#how`}>Get your data</a>
-          <a href={`${base}faq.html`}>FAQ</a>
-          <a href={`${base}privacy.html`}>Privacy</a>
+          {link('faq', 'FAQ')}
+          {link('privacy', 'Privacy')}
         </nav>
       </header>
       {children}
@@ -26,8 +34,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))}.</p>
           <p>Open source under the MIT license.</p>
           <nav aria-label="Footer" className="footer-links">
-            <a href={`${base}faq.html`}>FAQ</a>
-            <a href={`${base}privacy.html`}>Privacy</a>
+            {link('faq', 'FAQ')}
+            {link('privacy', 'Privacy')}
           </nav>
         </div>
       </footer>

@@ -14,7 +14,7 @@ afterEach(() => {
 const hrefs = (scope: HTMLElement) => Object.fromEntries(within(scope).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]))
 
 test('the header links home, to the export steps, the FAQ and the privacy page', () => {
-  render(<Layout><main /></Layout>)
+  render(<Layout page="faq"><main /></Layout>)
   expect(hrefs(screen.getByRole('banner'))).toEqual({
     OpenWrapped: base,
     'Get your data': `${base}#how`,
@@ -24,19 +24,35 @@ test('the header links home, to the export steps, the FAQ and the privacy page',
 })
 
 test('the footer links to the FAQ and the privacy page', () => {
-  render(<Layout><main /></Layout>)
+  render(<Layout page="faq"><main /></Layout>)
   expect(hrefs(screen.getByRole('contentinfo'))).toMatchObject({ FAQ: `${base}faq.html`, Privacy: `${base}privacy.html` })
 })
 
 test('the footer promises no tracking only when nothing is counted', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
-  render(<Layout><main /></Layout>)
+  render(<Layout page="faq"><main /></Layout>)
   const counted = screen.getByRole('contentinfo').textContent
   expect(counted).toMatch(/no cookies\. Anonymous page counts, no personal data\./)
   expect(counted).not.toMatch(/no (analytics|tracking)/i)
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
-  render(<Layout><main /></Layout>)
+  render(<Layout page="faq"><main /></Layout>)
   expect(screen.getByRole('contentinfo').textContent).toMatch(/No accounts, no cookies, no tracking\./)
+})
+
+test('the current page is marked in the header and the footer, and nothing else is', () => {
+  render(<Layout page="privacy"><main /></Layout>)
+  const current = screen.getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page')
+  expect(current.map((a) => [a.textContent, a.closest('header, footer')!.tagName])).toEqual([
+    ['Privacy', 'HEADER'],
+    ['Privacy', 'FOOTER'],
+  ])
+})
+
+test('on the home page the wordmark is not a link, so clicking it cannot reload away a wrap', () => {
+  render(<Layout page="home"><main /></Layout>)
+  const banner = screen.getByRole('banner')
+  expect(within(banner).getByText('OpenWrapped').closest('a')).toBeNull()
+  expect(within(banner).getAllByRole('link').map((a) => a.textContent)).toEqual(['Get your data', 'FAQ', 'Privacy'])
 })

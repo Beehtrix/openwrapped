@@ -83,7 +83,7 @@ h3 {
 }
 
 a { color: inherit; text-underline-offset: 0.2em; }
-a:hover { text-decoration-thickness: 3px; }
+a:hover, a[aria-current='page'] { text-decoration-thickness: 3px; }
 
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -329,6 +329,7 @@ main {
 .qa p, .qa ul { max-width: 60ch; margin: 0 0 var(--s2); }
 .qa > div > :last-child { margin-bottom: 0; }
 .qa ul { padding-left: 1.25em; }
+.qa .chips ul { margin: 0; padding: 0; }
 .doc .lede { margin-bottom: var(--s2); }
 .updated { margin: 0 0 var(--s2); color: var(--muted); font-weight: 600; }
 .qa code { padding: 0.1em 0.35em; white-space: nowrap; border-radius: 6px; background: var(--surface); font-size: 0.9em; }
@@ -348,10 +349,14 @@ main {
 .choice label:hover { transform: translateY(-2px); }
 .choice label:has(:checked) { background: var(--ink); color: var(--bg); }
 .choice input { width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--c2); }
+@media (prefers-color-scheme: dark) {
+  .choice input { accent-color: var(--bg); }
+}
 .choice label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 .choice input:focus-visible { outline: none; }
 
-.site-footer { margin-top: var(--s6); background: var(--ink); color: var(--bg); }
+/* The light theme's focus blue is 2.85:1 on the ink footer; the dark theme's blue clears 3:1 on both footers. */
+.site-footer { --focus: #8fb0ff; margin-top: var(--s6); background: var(--ink); color: var(--bg); }
 .site-footer > div { max-width: 1200px; margin: 0 auto; padding: var(--s5) clamp(16px, 5vw, 64px) var(--s4); }
 .site-footer p { margin: 0 0 var(--s1); max-width: 60ch; }
 .site-footer .footer-mark {

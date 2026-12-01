@@ -114,7 +114,7 @@ test('the example slides in the hero are not mistaken for a real wrap', () => {
 })
 
 test('the header link leads to export steps for every supported service', () => {
-  render(<Layout><App /></Layout>)
+  render(<Layout page="home"><App /></Layout>)
   const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')!
   const guide = document.querySelector<HTMLElement>(new URL(href, location.href).hash)!
   expect(within(guide).getAllByRole('list')[0]!.children).toHaveLength(3)
@@ -186,7 +186,7 @@ const violations = async () =>
   (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 
 test('the page has no axe violations before and after a drop', async () => {
-  render(<Layout><App /></Layout>)
+  render(<Layout page="home"><App /></Layout>)
   expect(await violations()).toEqual([])
 
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
