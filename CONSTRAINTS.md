@@ -35,6 +35,7 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 - 2026-12-01, approved by the user (job 010, Gate 1 decision 1a): the React Compiler lint rules that `eslint-plugin-react-hooks` 7 turned on in `recommended` are gone (purity, refs, set-state-in-effect, set-state-in-render, immutability, static-components, preserve-manual-memoization, globals, use-memo and others). Biome has no equivalent. The rules of hooks and exhaustive deps stay, as `useHookAtTopLevel` and `useExhaustiveDependencies`.
 - 2026-12-01, approved by the user (job 010, rework 1 decision 1a): `complexity/noImportantStyles` and `style/noDescendingSpecificity` are off for CSS files only. The reduced-motion block needs `!important` to beat component animations, and the specificity rule would force the unrelated `.fan` and `.slides` rules to interleave. ESLint never linted CSS, so this loses nothing from the previous bar.
+- 2026-12-01, approved by the user (job 010, rework 2 decision 2a): three forms that typescript-eslint `recommended` flagged now pass lint, because Biome 2.6.9 has no rule or option for them: an unused local named with a leading `_` (`const _a = 1`), an unused parameter named with a leading `_` (`(a, _b) => a`), and an empty interface that only extends another type (`interface I extends K {}`). Biome skips `_`-prefixed bindings by design, and `noEmptyInterface` allows an empty interface with an `extends` clause. `tsc` does not catch them either, because `noUnusedLocals` and `noUnusedParameters` are off.
 
 ## Measured, not yet enforced
 
