@@ -8,6 +8,15 @@ const problems = {
     "A GitHub handle is up to 39 letters, digits and single hyphens, and doesn't start or end with a hyphen.",
 }
 
+function SteadyWidthLabels({ busy }: { busy: boolean }) {
+  return (
+    <>
+      <span aria-hidden={busy || undefined}>Look up</span>
+      <span aria-hidden={!busy || undefined}>Looking…</span>
+    </>
+  )
+}
+
 export function HandleForm({
   busy,
   lookupError,
@@ -59,8 +68,7 @@ export function HandleForm({
           className="button primary handle-button"
           aria-disabled={busy || undefined}
         >
-          <span aria-hidden={busy || undefined}>Look up</span>
-          <span aria-hidden={!busy || undefined}>Looking…</span>
+          <SteadyWidthLabels busy={busy} />
         </button>
       </div>
       <div className="handle-message-slot">
