@@ -1,5 +1,5 @@
 import type { Slide } from '../domain'
-import { formatStat, rankingLines } from '../format'
+import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
 import type { Template } from './templates'
 import { sceneAt, type Scene, type Scenes } from './timeline'
@@ -14,7 +14,7 @@ type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: SceneOf[K], fram
 
 const sceneRenderers: SceneRenderers = {
   stat: (ctx, s, frame) => drawHeadline(ctx, frame, formatStat(s), s.detail ? [s.detail] : [], (p) => formatStat(s, p)),
-  ranking: (ctx, s, frame) => drawHeadline(ctx, frame, s.items[0]?.label ?? '', rankingLines(s)),
+  ranking: (ctx, s, frame) => drawHeadline(ctx, frame, topLabel(s), rankingLines(s)),
 }
 
 // Taking the kind separately lets TypeScript match each scene to its own renderer without a cast.

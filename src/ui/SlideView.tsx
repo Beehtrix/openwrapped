@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Slide } from '../domain'
-import { formatStat, rankingLines } from '../format'
+import { formatStat, rankingLines, topLabel } from '../format'
 
 type SlideOf = { [K in Slide['kind']]: Extract<Slide, { kind: K }> }
 type SlideViews = { [K in Slide['kind']]: (slide: SlideOf[K]) => ReactNode }
@@ -14,7 +14,7 @@ const slideViews: SlideViews = {
   ),
   ranking: (s) => (
     <>
-      <p className="value">{s.items[0]?.label}</p>
+      <p className="value">{topLabel(s)}</p>
       <p className="detail">{rankingLines(s).join('\n')}</p>
     </>
   ),

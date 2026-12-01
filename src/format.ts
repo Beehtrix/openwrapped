@@ -9,5 +9,7 @@ export function formatStat(slide: StatSlide, progress = 1, locale?: string): str
   return counting.format(slide.value * Math.max(0, progress))
 }
 
+export const topLabel = (slide: RankingSlide) => slide.items[0]?.label ?? ''
+
 export const rankingLines = (slide: RankingSlide) =>
   slide.items.map(({ label, count }, i) => `${i + 1}. ${label} (${count} ${slide.unit})`)
