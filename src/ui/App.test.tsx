@@ -599,7 +599,7 @@ test('the lookup button says it is looking while GitHub answers', async () => {
   stubGithub()
   render(<App />)
   lookUp('octocat')
-  expect(screen.getByRole('button', { name: 'Looking up…' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Looking…' })).toBeTruthy()
   await sectionNamed('GitHub 2026')
   expect(screen.getByRole('button', { name: 'Look up' })).toBeTruthy()
 })
@@ -614,6 +614,49 @@ test('a lookup in progress is announced, and the announcement ends with it', asy
   expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
   await sectionNamed('GitHub 2026')
   expect(status.textContent).toBe('')
+})
+
+test('a lookup error shows in the form, under the field it is about', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe('No GitHub user named octocat.')
+  expect(alert.closest('form')).toBeTruthy()
+  const described = screen
+    .getByLabelText('Or use your GitHub handle')
+    .getAttribute('aria-describedby')
+  assert(described)
+  expect(document.getElementById(described)?.textContent).toBe('No GitHub user named octocat.')
+})
+
+test('a lookup error is scrolled into view, since the form can sit at the fold', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  expect(scrolledTo).toContain(alert)
+})
+
+test('typing after a lookup error hides it until the next submit', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+    target: { value: 'octocat2' },
+  })
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('a file error shows directly under the drop zone', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File(['hello'], 'notes.txt')] },
+  })
+  const alert = await screen.findByRole('alert')
+  expect(getDropZone().nextElementSibling).toBe(alert)
+  expect(alert.closest('form')).toBeNull()
 })
 
 test('an empty submit asks for a handle instead of quoting the rules', () => {
@@ -671,7 +714,7 @@ test('submitting again while a lookup runs starts no second lookup', async () =>
   const { urls } = stubGithub({ hang: true })
   render(<App />)
   lookUp('octocat')
-  const busy = screen.getByRole('button', { name: 'Looking up…' })
+  const busy = screen.getByRole('button', { name: 'Looking…' })
   fireEvent.click(busy)
   const form = busy.closest('form')
   assert(form)

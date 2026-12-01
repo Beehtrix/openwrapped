@@ -299,8 +299,12 @@ main {
   cursor: progress;
   animation: pulse 1s ease-in-out infinite alternate;
 }
+.handle-message {
+  min-height: calc(0.9375rem * 1.5);
+}
 .handle-error {
   margin: 0;
+  line-height: 1.5;
   color: var(--error-ink);
   font-size: 0.9375rem;
   font-weight: 700;
@@ -313,7 +317,7 @@ main {
 }
 
 .privacy {
-  margin: var(--s2) 0 var(--s3);
+  margin: var(--s1) 0 var(--s3);
   font-weight: 700;
 }
 

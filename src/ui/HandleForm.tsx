@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { type Handle, parseHandle } from '../vendors/github'
 
@@ -10,13 +10,23 @@ const problems = {
 
 export function HandleForm({
   busy,
+  error,
   onHandle,
 }: {
   busy: boolean
+  /** The last lookup's failure, shown in this form's message line. */
+  error: string
   onHandle: (handle: Handle) => void
 }) {
-  const [problem, setProblem] = useState<keyof typeof problems>()
+  // Which message the line shows; typing clears it until the next submit.
+  const [shown, setShown] = useState<keyof typeof problems | 'lookup'>()
+  const message = shown === 'lookup' ? error : shown && problems[shown]
   const id = useId()
+  const messageLine = useRef<HTMLParagraphElement>(null)
+  // At 1280x800 the form ends at the fold, so a message under it would arrive out of sight.
+  useEffect(() => {
+    if (message) messageLine.current?.scrollIntoView({ block: 'nearest' })
+  }, [message])
   return (
     <form
       className="handle"
@@ -26,8 +36,8 @@ export function HandleForm({
         if (busy) return
         const raw = String(new FormData(e.currentTarget).get('handle') ?? '')
         const handle = parseHandle(raw)
-        if (!handle) return setProblem(raw.trim() ? 'malformed' : 'empty')
-        setProblem(undefined)
+        if (!handle) return setShown(raw.trim() ? 'malformed' : 'empty')
+        setShown('lookup')
         onHandle(handle)
       }}
     >
@@ -40,9 +50,9 @@ export function HandleForm({
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          aria-invalid={problem ? true : undefined}
-          aria-describedby={problem ? `${id}-error` : undefined}
-          onChange={() => setProblem(undefined)}
+          aria-invalid={(shown && shown !== 'lookup') || undefined}
+          aria-describedby={message ? `${id}-error` : undefined}
+          onChange={() => setShown(undefined)}
         />
         {/* aria-disabled, not disabled, so the button keeps focus while GitHub answers. */}
         <button
@@ -52,14 +62,17 @@ export function HandleForm({
         >
           {/* Both labels share one grid cell, so the button is always as wide as the longer one. */}
           <span aria-hidden={busy || undefined}>Look up</span>
-          <span aria-hidden={!busy || undefined}>Looking up…</span>
+          <span aria-hidden={!busy || undefined}>Looking…</span>
         </button>
       </div>
-      {problem && (
-        <p id={`${id}-error`} role="alert" className="handle-error">
-          {problems[problem]}
-        </p>
-      )}
+      {/* Always rendered with one line's height, so a late lookup error moves nothing below it. */}
+      <div className="handle-message">
+        {message && (
+          <p id={`${id}-error`} ref={messageLine} role="alert" className="handle-error">
+            {message}
+          </p>
+        )}
+      </div>
       <p role="status" className="visually-hidden">
         {busy ? 'Looking up your GitHub activity…' : ''}
       </p>

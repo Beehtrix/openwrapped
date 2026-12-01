@@ -11,7 +11,10 @@ import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
 export default function App() {
-  const { wraps, error, busy, lookingUp, addFiles, addHandle } = useWraps(vendors, year)
+  const { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle } = useWraps(
+    vendors,
+    year,
+  )
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -30,7 +33,12 @@ export default function App() {
             Turn your data exports into story slides and a video you can share.
           </p>
           <DropZone busy={busy} onFiles={addFiles} />
-          <HandleForm busy={lookingUp} onHandle={addHandle} />
+          {fileError && (
+            <p role="alert" className="callout callout-error">
+              {fileError}
+            </p>
+          )}
+          <HandleForm busy={lookingUp} error={lookupError} onHandle={addHandle} />
           <p className="privacy">
             Files are read in your browser and never uploaded. A GitHub lookup sends only your
             handle to GitHub.
@@ -43,12 +51,6 @@ export default function App() {
               ))}
             </ul>
           </div>
-          {/* Last in the hero copy, so an answer that arrives late pushes nothing in the hero down. */}
-          {error && (
-            <p role="alert" className="callout callout-error">
-              {error}
-            </p>
-          )}
         </div>
         <SampleStack />
       </section>

@@ -10,31 +10,32 @@ export type Wrap = { name: string; slides: Slide[]; error?: string }
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [github, setGithub] = useState<Wrap>()
-  const [error, setError] = useState('')
+  const [fileError, setFileError] = useState('')
+  const [lookupError, setLookupError] = useState('')
   const [busy, setBusy] = useState(false)
   const [lookingUp, setLookingUp] = useState(false)
 
   async function addFiles(files: File[]) {
     setBusy(true)
-    setError('')
+    setFileError('')
     try {
       const found = await load(files, vendors)
       if (!found.length)
-        setError("Didn't find a supported export in that file. Check the export steps below.")
+        setFileError("Didn't find a supported export in that file. Check the export steps below.")
       setLoaded(found)
     } catch (e) {
-      setError(`Couldn't read that file: ${errorMessage(e)}`)
+      setFileError(`Couldn't read that file: ${errorMessage(e)}`)
     }
     setBusy(false)
   }
 
   async function addHandle(handle: Handle) {
     setLookingUp(true)
-    setError('')
+    setLookupError('')
     try {
       setGithub({ name: 'GitHub', slides: await fetchGithub(handle, year, fetch) })
     } catch (e) {
-      setError(errorMessage(e))
+      setLookupError(errorMessage(e))
     }
     setLookingUp(false)
   }
@@ -52,5 +53,5 @@ export function useWraps(vendors: Vendor[], year: number) {
   )
   const wraps = useMemo(() => (github ? [...fileWraps, github] : fileWraps), [fileWraps, github])
 
-  return { wraps, error, busy, lookingUp, addFiles, addHandle }
+  return { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle }
 }
