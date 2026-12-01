@@ -166,6 +166,7 @@ main {
   transition: transform 200ms var(--ease-back);
 }
 .drop:hover .drop-button { transform: scale(1.05); }
+.drop:not([data-state='idle']) .drop-button { visibility: hidden; }
 .drop-hint { font-size: 0.9375rem; color: var(--muted); }
 .drop[data-state='over'] .drop-hint { color: inherit; }
 

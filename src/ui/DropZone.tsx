@@ -33,7 +33,7 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
       }}
     >
       <span className="drop-title">{titles[state]}</span>
-      {state === 'idle' && <span className="drop-button">or choose files</span>}
+      <span className="drop-button">or choose files</span>
       <span className="drop-hint">ZIP or CSV, several at once is fine</span>
       <input className="visually-hidden" type="file" multiple accept=".zip,.csv" onChange={(e) => pick(e.target.files)} />
     </label>

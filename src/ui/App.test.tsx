@@ -7,6 +7,10 @@ import { vendors } from '../vendors'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
 
+const badUberTrips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
+COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
+`
+
 let scrolledTo: Element[] = []
 beforeEach(() => {
   scrolledTo = []
@@ -48,11 +52,8 @@ test('the page brings the results into view after a load', async () => {
 
 test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
   render(<App />)
-  const trips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
-COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
-`
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-    target: { files: [new File([trips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+    target: { files: [new File([badUberTrips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
 
   const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest('section')!
@@ -113,6 +114,17 @@ test('the drop zone stays ready while the drag moves over its own text', () => {
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
 })
 
+test('a drag that starts on the choose-files button and leaves without dropping resets the zone', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  const button = within(dropZone).getByText(/or choose files/i)
+  fireEvent.dragEnter(button)
+  fireEvent.dragEnter(dropZone)
+  fireEvent.dragLeave(button)
+  fireEvent.dragLeave(dropZone)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
 test('dragging files over the drop zone shows it is ready to take them', () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
@@ -142,11 +154,8 @@ test('the page has no axe violations before and after a drop', async () => {
   render(<App />)
   expect(await violations()).toEqual([])
 
-  const trips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
-COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
-`
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-    target: { files: [new File([trips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+    target: { files: [new File([badUberTrips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest('section')!
   netflix.querySelector('details')!.open = true

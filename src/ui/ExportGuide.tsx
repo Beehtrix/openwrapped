@@ -12,7 +12,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         </li>
         <li>
           <h3>Drop the file up top</h3>
-          <p>The ZIP as it arrives, or the one CSV inside it.</p>
+          <p>The ZIP, or the CSV your service's card names below.</p>
         </li>
         <li>
           <h3>Get slides and a video</h3>
