@@ -9,18 +9,47 @@ cannot send data anywhere.
 - Vite + React + TypeScript, static deploy (GitHub Pages / Cloudflare Pages)
 - `fflate` (unzip) and `papaparse` (CSV): the only runtime deps
 - No chart library until a slide needs one
-- `vitest` for parser tests
+- `vitest` for parser, renderer and UI smoke tests; ESLint with typescript-eslint and react-hooks
+- TypeScript 7 compiles (`@typescript/native`). `typescript` is an alias for the TS 6 API package,
+  which typescript-eslint needs until TS 7.1 ships an API.
 
 ## Architecture
-- One file per vendor in `src/vendors/`, exporting a `Vendor`:
-  - `files`: regex for the paths it needs inside the export (also how it's detected)
-  - `how`: one-line export instructions shown on the page
-  - `wrap(files, year)`: returns `Slide[]` (`{ title, value, detail? }`)
-- `src/vendors/index.ts` is the registry. `src/load.ts` unzips only matching files.
-- Every vendor returns the same `Slide[]` shape, so one UI renders all of them.
-  Adding a vendor = one parser file + one test fixture.
-- 2026 only for now (`year` constant in `src/App.tsx`). Parsers already take a year, so a picker can come back later.
+Dependencies point one way: `ui/` uses `video/`, and both use `domain.ts`, `format.ts`, `ingest/`
+and `vendors/`, never the reverse. `pnpm lint` enforces this (see `CONSTRAINTS.md`).
+
+```
+src/
+  domain.ts     Slide (stat | ranking) and Vendor types
+  format.ts     formatStat (numbers, currency, count-up), rankingLines
+  ingest/       load(dropped, vendors) unzips only matching files; csv, num; top, ranking, lateNight, busiestMonth
+  vendors/      one parser per vendor; index.ts is the registry
+  video/        timeline, render (canvas renderer per slide kind), templates, formats, audio, encode, download,
+                VideoStudio with usePlayback, useSoundtrack, useExport
+  ui/           App, useWraps, DropZone, WrapSection, SlideView (DOM view per slide kind), ExportGuide, errorMessage
+```
+
+- Slides hold raw values. A `stat` keeps its number (with `Intl.NumberFormat` options for money) or a
+  name; a `ranking` is a list of `{ label, count }`. `format.ts` turns them into text at render time, so
+  the page and the video show the same text and the count-up works in any locale.
+- 2026 only for now (`year` constant in `src/ui/App.tsx`). Parsers already take a year, so a picker can come back later.
 - Wraps are per vendor. A combined wrap comes later.
+
+### Add a vendor
+1. Write `src/vendors/<name>.ts` exporting a `Vendor`: a `files` regex for the paths it reads (also how
+   an export is detected), a one-line `how`, and `wrap(files, year)` returning `Slide[]`. Guard every
+   field read from the user's file. `wrap` may throw; the page shows the message.
+2. Add it to `src/vendors/index.ts`.
+3. Add a test with a fixture next to it.
+
+### Add a slide kind
+1. Add the member to `Slide` in `src/domain.ts`.
+2. Run `pnpm exec tsc`. It fails at `slideViews` in `src/ui/SlideView.tsx` and `sceneRenderers` in
+   `src/video/render.ts`. Add a DOM view and a canvas renderer there.
+3. Put text formatting both of them need in `src/format.ts`, with a test.
+
+### Add a template
+Add an object to `templates` in `src/video/templates.ts`: font, colors, and `background(ctx, t, w, h)`.
+The background must depend only on `t` so every export of a video is identical.
 
 ## Phases
 1. **Shell + Netflix, YouTube (Takeout), Amazon.** Done when each has a parser test.
@@ -33,13 +62,14 @@ Deferred until someone has a real file: Target/Walmart (no known self-serve expo
 Steam (export may be HTML pages, playtime may be missing).
 
 ## Video
-- Scenes = intro + one per `Slide` + outro (`src/video/scenes.ts`). `drawFrame(ctx, t)` is a pure
-  function of time, so the rAF preview and the frame-by-frame export match.
+- Scenes = intro + one per `Slide` + outro (`src/video/timeline.ts`). `createRenderer(scenes, template, format)`
+  (`src/video/render.ts`) returns a pure function of time, and the rAF preview and the frame-by-frame
+  export use the same one, so they match.
 - Templates (`src/video/templates.ts`) are colors + font + an animated background.
 - Export: WebCodecs via mediabunny → MP4, 30fps, 9:16 / 1:1 / 16:9.
 - Optional soundtrack: user picks an audio file, mixed with OfflineAudioContext, faded out at the end.
-- Not yet: bundled royalty-free tracks, MediaRecorder fallback, encode in a Worker, per-scene
-  layouts (map, top-list), shared Slide → richer stats layer if scenes need more than text.
+- Not yet: bundled royalty-free tracks, MediaRecorder fallback, encode in a Worker, a distinct layout
+  per slide kind (a ranking scene is drawn like a stat today; `sceneRenderers` is where that goes).
 
 ## Risks
 - **Formats drift.** Every parser needs a real, anonymized sample export as its test fixture.
