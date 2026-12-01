@@ -3,19 +3,12 @@ import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 import type { Slide } from '../lib'
 import { load } from '../load'
+import { netflixCsv } from './fixtures'
 import { amazon } from './amazon'
 import { netflix } from './netflix'
 import { youtube } from './youtube'
 
 const get = (slides: Slide[], title: string) => slides.find((s) => s.title === title)?.value
-
-const netflixCsv = `Profile Name,Start Time,Duration,Attributes,Title,Supplemental Video Type,Device Type,Bookmark,Latest Bookmark,Country
-Sam,2026-03-01 02:10:00,01:00:00,,Stranger Things: Season 4: Chapter One,,Apple TV,01:00:00,01:00:00,US (United States)
-Sam,2026-03-02 20:00:00,00:30:00,,Stranger Things: Season 4: Chapter Two,,Apple TV,00:30:00,00:30:00,US (United States)
-Sam,2026-03-02 21:00:00,00:30:00,,The Bear: Season 1: System,,iPhone,00:30:00,00:30:00,US (United States)
-Sam,2026-03-03 21:00:00,00:01:00,,Trailer Thing,TRAILER,iPhone,00:01:00,00:01:00,US (United States)
-Sam,2025-12-31 21:00:00,02:00:00,,Old Show: Season 1: Pilot,,iPhone,02:00:00,02:00:00,US (United States)
-`
 
 test('netflix', () => {
   const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)
