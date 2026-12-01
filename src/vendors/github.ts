@@ -134,17 +134,22 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     }
   }
 
-  const users = await json(
-    `/search/users?q=user:${encodeURIComponent(handle)}&per_page=1`,
-    noSuchUser, // GitHub answers 422 when user: names no account
-  )
-  if (!isRecord(users) || !Array.isArray(users.items)) throw unreadable()
-  const user: unknown = users.items[0]
-  if (user === undefined) throw noSuchUser
-  const login = parseHandle(isRecord(user) && typeof user.login === 'string' ? user.login : '')
-  if (!login || login.toLowerCase() !== handle.toLowerCase()) throw unreadable()
-  if (isRecord(user) && user.type === 'Organization')
-    throw new Error(`${login} is an organization. Type a person's GitHub handle.`)
+  async function loginFromReadOnlySearchNotUsersPath() {
+    const users = await json(
+      `/search/users?q=user:${encodeURIComponent(handle)}&per_page=1`,
+      noSuchUser, // GitHub answers 422 when user: names no account
+    )
+    if (!isRecord(users) || !Array.isArray(users.items)) throw unreadable()
+    const user: unknown = users.items[0]
+    if (user === undefined) throw noSuchUser
+    const login = parseHandle(isRecord(user) && typeof user.login === 'string' ? user.login : '')
+    if (!login || login.toLowerCase() !== handle.toLowerCase()) throw unreadable()
+    if (isRecord(user) && user.type === 'Organization')
+      throw new Error(`${login} is an organization. Type a person's GitHub handle.`)
+    return login
+  }
+
+  const login = await loginFromReadOnlySearchNotUsersPath()
   const author = `author:${encodeURIComponent(login)}`
   const range = `${year}-01-01..${year}-12-31`
 
