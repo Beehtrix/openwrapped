@@ -1,6 +1,7 @@
 import { vendors } from '../vendors'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
+import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
@@ -31,6 +32,7 @@ export default function App() {
               </ul>
             </div>
           </div>
+          <SampleStack />
         </section>
         {error && <p role="alert" className="error">{error}</p>}
         {wraps.map((w) => (

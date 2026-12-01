@@ -50,6 +50,13 @@ test('dropping files onto the drop zone reads them like picking them', async () 
   expect(await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
+test('the example slides in the hero are not mistaken for a real wrap', () => {
+  render(<App />)
+  expect(screen.getByText(/example slides/i)).toBeTruthy()
+  expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
+  expect(screen.queryAllByRole('article')).toEqual([])
+})
+
 test('dragging files over the drop zone shows it is ready to take them', () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
