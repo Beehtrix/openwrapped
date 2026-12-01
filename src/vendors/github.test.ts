@@ -95,7 +95,6 @@ test('a year with no commits, pull requests or issues gives no slides', () => {
   expect(githubSlides({ commits: 0, sample: [], pulls: 0, issues: 0 })).toEqual([])
 })
 
-// Trimmed from real api.github.com responses: only the fields the wrap reads, plus a few neighbours.
 const user = { login: 'octocat', id: 583231, type: 'User', public_repos: 8 }
 const commitItem = (date: string, repo = 'octocat/Hello-World') => ({
   sha: '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d',
@@ -114,7 +113,6 @@ const issueCount = (total: number) => ({ total_count: total, incomplete_results:
 
 type Reply = { status: number; body?: unknown } | 'offline'
 
-/** A stand-in for fetch: records every URL and answers by the first matching rule. */
 function stubFetch(answer: (url: string) => Reply) {
   const calls: { url: string; accept: string | null }[] = []
   const get = async (url: string, init: RequestInit) => {

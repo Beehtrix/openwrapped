@@ -518,7 +518,6 @@ const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
 })
 const githubCount = (n: number) => ({ total_count: n, incomplete_results: false, items: [] })
 
-/** Stubs the global fetch with GitHub's answers; `user` is the status /users/… answers with. */
 function stubGithub({ user = 200, commits = 3, repo = 'octocat/Hello-World' } = {}) {
   const urls: string[] = []
   const fetch = vi.fn(async (url: string) => {

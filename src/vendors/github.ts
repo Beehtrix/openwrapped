@@ -1,10 +1,8 @@
 import type { Slide, StatSlide } from '../domain'
 import { funFacts, lateNight, ranking } from '../ingest/stats'
 
-// Only parseHandle makes one, so no unchecked text reaches a GitHub URL.
 export type Handle = string & { readonly brand: 'GithubHandle' }
 
-// GitHub's rules: 1–39 letters, digits or single hyphens, not starting or ending with a hyphen.
 const handlePattern = /^[a-z\d](?:-?[a-z\d]){0,38}$/i
 
 export function parseHandle(raw: string): Handle | undefined {
@@ -13,9 +11,7 @@ export function parseHandle(raw: string): Handle | undefined {
 }
 
 export type Activity = {
-  /** Commits authored in the year, from the search's total_count. */
   commits: number
-  /** The latest commits, up to 500: when each was authored (committer's clock) and in which repo. */
   sample: { at: Date; repo: string }[]
   pulls: number
   issues: number
@@ -88,7 +84,6 @@ function totalCount(body: unknown) {
   throw unreadable()
 }
 
-// "2026-03-02T01:30:00.000-08:00": the wall-clock part without "Z" reads as local time, so late-night is the hour the committer saw.
 function commitOf(item: unknown): Activity['sample'][number] {
   const author = isRecord(item) && isRecord(item.commit) ? item.commit.author : undefined
   const date = isRecord(author) && typeof author.date === 'string' ? author.date : ''
@@ -106,7 +101,6 @@ function commitPage(body: unknown) {
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
 
-/** Asks GitHub's public API about one handle's year: at most 8 requests, 7 of them searches. */
 export async function fetchGithub(handle: Handle, year: number, get: Get): Promise<Slide[]> {
   const json = async (path: string): Promise<unknown> => {
     let res: Response

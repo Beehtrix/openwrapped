@@ -9,7 +9,6 @@ export type Wrap = { name: string; slides: Slide[]; error?: string }
 
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  // Kept apart from the dropped files, so a drop and a lookup never replace each other.
   const [github, setGithub] = useState<Wrap>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
