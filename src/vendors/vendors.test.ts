@@ -4,10 +4,10 @@ import { expect, test } from 'vitest'
 import type { Slide } from '../domain'
 import { formatStat } from '../format'
 import { load } from '../ingest/load'
-import { netflixCsv } from './fixtures'
-import { amazon } from './amazon'
-import { netflix } from './netflix'
 import { vendors } from '.'
+import { amazon } from './amazon'
+import { netflixCsv } from './fixtures'
+import { netflix } from './netflix'
 import { youtube } from './youtube'
 
 const headline = (slides: Slide[], title: string) => {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Slide, Vendor } from '../domain'
-import { load, type Loaded } from '../ingest/load'
 import { errorMessage } from '../errorMessage'
+import { load, type Loaded } from '../ingest/load'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string }
 
