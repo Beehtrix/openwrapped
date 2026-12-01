@@ -79,6 +79,18 @@ test('with more commits than the sample holds, the sampled slides say how many t
   ])
 })
 
+test('the commits slide asks its question and late-night commits is a fun fact', () => {
+  const slides = githubSlides(activity())
+  expect(slides[0]).toMatchObject({ title: 'Commits', lead: 'How much did you ship?' })
+  expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({ funFact: true })
+})
+
+test('issues without pull requests still get the pull request slide, at zero', () => {
+  expect(summary(githubSlides(activity({ commits: 0, sample: [], pulls: 0, issues: 3 })))).toEqual([
+    ['Pull requests', 0, 'and 3 issues opened'],
+  ])
+})
+
 test('pull requests and issues without commits give only the pull request slide', () => {
   expect(summary(githubSlides(activity({ commits: 0, sample: [] })))).toEqual([
     ['Pull requests', 7, 'and 2 issues opened'],
@@ -193,8 +205,8 @@ test("commit times are read on the committer's clock, so a 1:30am commit anywher
   ])
   const slides = await fetchGithub(handle('octocat'), 2026, get)
   expect(summary(slides)).toEqual([
-    ['Commits', 2, 'across 1 repos'],
-    ['Pull requests', 3, 'and 1 issues opened'],
+    ['Commits', 2, 'across 1 repo'],
+    ['Pull requests', 3, 'and 1 issue opened'],
     ['Top repos', ['octocat/Hello-World 2 commits']],
     ['Late-night commits', 1, 'Made between midnight and 4am'],
   ])
@@ -246,6 +258,17 @@ test.each([403, 429])('a %i from GitHub says the signed-out limit was hit', asyn
   )
 })
 
+test('a rate limit on the user request spends no search requests', async () => {
+  const { get, calls } = stubFetch(() => ({
+    status: 403,
+    body: { message: 'API rate limit exceeded' },
+  }))
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
+  )
+  expect(calls.map((c) => c.url)).toEqual(['https://api.github.com/users/octocat'])
+})
+
 test('any other failing status is named', async () => {
   const { get } = stubFetch(() => ({ status: 502 }))
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow('GitHub answered 502.')
@@ -259,7 +282,16 @@ test('a network failure says GitHub could not be reached', async () => {
 test.each([
   ['a user without a login', { id: 1 }, commitPage(0, [])],
   ['a commit page without items', user, { total_count: 3 }],
-  ['a commit without a date', user, commitPage(1, [{ full_name: 'a/b' }])],
+  [
+    'a commit without a date',
+    user,
+    commitPage(1, [{ commit: { author: {} }, repository: { full_name: 'a/b' } }]),
+  ],
+  [
+    'a commit without a repository',
+    user,
+    commitPage(1, [{ commit: { author: { date: '2026-03-02T10:00:00Z' } } }]),
+  ],
   ['a negative total', user, commitPage(-1, [])],
   ['a fractional total', user, commitPage(1.5, [])],
   ['an impossible commit date', user, commitPage(1, [commitItem('2026-99-99T99:99:99Z')])],

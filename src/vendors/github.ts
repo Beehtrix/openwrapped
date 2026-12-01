@@ -17,19 +17,21 @@ export type Activity = {
   issues: number
 }
 
+const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+
 export function githubSlides({ commits, sample, pulls, issues }: Activity): Slide[] {
   const dates = sample.map((c) => c.wallClock)
   // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 500 commits; add pages or a token if heavy users want exact figures.
   const partial = sample.length < commits
   const note = partial ? `, in your latest ${sample.length} commits` : ''
   const repos = sample.map((c) => c.repo)
-  const counted: Slide[] = commits
+  const committed: Slide[] = commits
     ? [
         {
           kind: 'stat',
           title: 'Commits',
           value: commits,
-          detail: `across ${partial ? 'at least ' : ''}${new Set(repos).size} repos`,
+          detail: `across ${partial ? 'at least ' : ''}${counted(new Set(repos).size, 'repo')}`,
           lead: 'How much did you ship?',
         },
       ]
@@ -41,7 +43,7 @@ export function githubSlides({ commits, sample, pulls, issues }: Activity): Slid
             kind: 'stat',
             title: 'Pull requests',
             value: pulls,
-            detail: `and ${issues} issues opened`,
+            detail: `and ${counted(issues, 'issue')} opened`,
             lead: 'How many pull requests did you open?',
           },
         ]
@@ -69,7 +71,7 @@ export function githubSlides({ commits, sample, pulls, issues }: Activity): Slid
         ),
       ]
     : []
-  return [...counted, ...opened, ...sampled]
+  return [...committed, ...opened, ...sampled]
 }
 
 const api = 'https://api.github.com'
