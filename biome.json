@@ -8,10 +8,41 @@
   "linter": {
     "rules": {
       "preset": "recommended",
-      "correctness": { "useHookAtTopLevel": "error", "useExhaustiveDependencies": "error" },
-      "suspicious": { "noVar": "error", "noUnusedExpressions": "error" },
-      "style": { "noCommonJs": "error", "noNamespace": "error", "useAsConstAssertion": "error" },
-      "nursery": { "noTripleSlashReference": "error" }
+      "complexity": {
+        "noArguments": "error",
+        "noBannedTypes": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error"
+      },
+      "correctness": {
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "error",
+        "useHookAtTopLevel": "error"
+      },
+      "nursery": { "noTripleSlashReference": "error" },
+      "style": {
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error",
+        "useConst": "error",
+        "useSpreadOverApply": "error"
+      },
+      "suspicious": {
+        "noDuplicateEnumValues": "error",
+        "noEmptyInterface": "error",
+        "noExplicitAny": "error",
+        "noExtraNonNullAssertion": "error",
+        "noMisleadingInstantiator": "error",
+        "noNonNullAssertedOptionalChain": "error",
+        "noTsIgnore": "error",
+        "noUnsafeDeclarationMerging": "error",
+        "noUnusedExpressions": "error",
+        "noVar": "error",
+        "useNamespaceKeyword": "error"
+      }
     }
   },
   "assist": {
