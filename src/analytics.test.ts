@@ -11,7 +11,7 @@ const setDoNotTrack = (value: string | null) =>
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
-  trackers().forEach((s) => s.remove())
+  for (const s of trackers()) s.remove()
   setDoNotTrack(null)
 })
 

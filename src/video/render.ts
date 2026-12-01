@@ -233,7 +233,9 @@ function drawHeadline(
   ctx.scale(k, k)
   ctx.font = `800 ${size}px ${tpl.font}`
   ctx.globalAlpha = ease(pop / 0.5) * fadeOut
-  lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW))
+  lines.forEach((l, i) => {
+    ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW)
+  })
   ctx.restore()
 }
 
