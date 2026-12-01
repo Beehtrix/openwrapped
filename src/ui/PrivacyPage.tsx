@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { analyticsOn, optedOut, privacySignal, trySaveOptOut } from '../analytics'
-import { vendors } from '../vendors'
+import { vendorNames } from '../vendors/names'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
-const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))
+const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(vendorNames)
 
 function OptOut() {
   const [out, setOut] = useState(optedOut)

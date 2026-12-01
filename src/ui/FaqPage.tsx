@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
-import { vendors } from '../vendors'
+import { vendorNames as names } from '../vendors/names'
 
 const base = import.meta.env.BASE_URL
-const names = vendors.map((v) => v.name)
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(names)
 
@@ -59,7 +58,7 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
     'Which browsers can make the video?',
     <p>
       The slides work in any current browser. Saving the MP4 needs a browser that can encode video itself, which a recent Chrome, Edge or Safari
-      can. A soundtrack also needs AAC or Opus audio encoding. If your browser can't do either, the page tells you before it starts.
+      can. A soundtrack also needs AAC or Opus audio encoding. If your browser can't do either, the page tells you when you try to save.
     </p>,
   ],
   [

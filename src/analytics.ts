@@ -34,7 +34,6 @@ export function count(rawId: string | undefined) {
   const id = validId(rawId)
   if (!id || privacySignal() || optedOut() || document.querySelector('script[data-website-id]')) return
   const script = document.createElement('script')
-  script.defer = true
   script.src = SCRIPT
   Object.assign(script.dataset, { websiteId: id, hostUrl: UMAMI_HOST, doNotTrack: 'true', excludeSearch: 'true', excludeHash: 'true' })
   // The production hosts, so builds served anywhere else (previews, forks) count nothing.
