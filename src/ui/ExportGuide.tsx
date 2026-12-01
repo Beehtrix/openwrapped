@@ -2,16 +2,31 @@ import type { Vendor } from '../domain'
 
 export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
   return (
-    <section>
-      <h2>How to get your exports</h2>
-      <dl>
+    <section id="how" className="how">
+      <h2>Don't have your data yet?</h2>
+      <p className="lede">Ask the service for a copy. It emails you a download link when the file is ready.</p>
+      <ol className="steps">
+        <li>
+          <h3>Request your export</h3>
+          <p>Follow the steps for your service below.</p>
+        </li>
+        <li>
+          <h3>Drop the file up top</h3>
+          <p>The ZIP, or the CSV your service's card names below.</p>
+        </li>
+        <li>
+          <h3>Get slides and a video</h3>
+          <p>Save the MP4 and post it wherever you like.</p>
+        </li>
+      </ol>
+      <ul className="vendors">
         {vendors.map((v) => (
-          <div key={v.name}>
-            <dt>{v.name}</dt>
-            <dd>{v.how}</dd>
-          </div>
+          <li key={v.name}>
+            <h3>{v.name}</h3>
+            <p>{v.how.split('/').flatMap((part, i) => (i ? ['/', <wbr key={i} />, part] : [part]))}</p>
+          </li>
         ))}
-      </dl>
+      </ul>
     </section>
   )
 }

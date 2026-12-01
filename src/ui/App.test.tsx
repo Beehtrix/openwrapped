@@ -1,10 +1,25 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import axe from 'axe-core'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import { vendors } from '../vendors'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
 
+const fileDrag = { dataTransfer: { types: ['Files'] } }
+
+const badUberTrips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
+COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
+`
+
+let scrolledTo: Element[] = []
+beforeEach(() => {
+  scrolledTo = []
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolledTo.push(this)
+  }
+})
 afterEach(cleanup)
 
 test('dropping a Netflix export shows its wrap', async () => {
@@ -27,15 +42,21 @@ test('dropping a Netflix export shows its wrap', async () => {
     ['Late-night sessions', '1', 'Started between midnight and 4am'],
     ['Favorite device', 'Apple TV', undefined],
   ])
+  expect([...section.querySelectorAll('.value[data-short]')].map((v) => v.textContent)).toEqual(['2', '1'])
+})
+
+test('the page brings the results into view after a load', async () => {
+  render(<App />)
+  expect(scrolledTo).toEqual([])
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  await waitFor(() => expect(scrolledTo.some((el) => el.contains(heading))).toBe(true))
 })
 
 test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
   render(<App />)
-  const trips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
-COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
-`
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-    target: { files: [new File([trips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+    target: { files: [new File([badUberTrips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
 
   const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest('section')!
@@ -50,6 +71,106 @@ test('dropping files onto the drop zone reads them like picking them', async () 
   expect(await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
+test('the drop zone returns to idle after files are dropped on it', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+  expect(within(dropZone).getByText(/drop export zips/i)).toBeTruthy()
+})
+
+test('a drag after a drop still resets when it leaves', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('each service card shows its export steps in full', () => {
+  render(<App />)
+  const cards = document.querySelectorAll('#how .vendors li')
+  expect([...cards].map((li) => li.querySelector('p')!.textContent)).toEqual(vendors.map((v) => v.how))
+})
+
+test('the drop zone says it is reading while files load', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  expect(within(dropZone).getByText(/reading/i)).toBeTruthy()
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(within(dropZone).queryByText(/reading/i)).toBeNull()
+})
+
+test('the example slides in the hero are not mistaken for a real wrap', () => {
+  render(<App />)
+  expect(screen.getByText(/example slides/i)).toBeTruthy()
+  expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
+  expect(screen.queryAllByRole('article')).toEqual([])
+})
+
+test('the header link leads to export steps for every supported service', () => {
+  render(<App />)
+  const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')!
+  const guide = document.querySelector<HTMLElement>(href)!
+  expect(within(guide).getAllByRole('list')[0]!.children).toHaveLength(3)
+  for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
+})
+
+test('the drop zone stays ready while the drag moves over its own text', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, fileDrag)
+  const title = within(dropZone).getByText(/let go/i)
+  fireEvent.dragEnter(title, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeTruthy()
+  fireEvent.dragLeave(title, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('a drag that starts on the choose-files button and leaves without dropping resets the zone', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  const button = within(dropZone).getByText(/or choose files/i)
+  fireEvent.dragEnter(button, fileDrag)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(button, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('dragging text over the drop zone does not offer to read it', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, { dataTransfer: { types: ['text/plain'] } })
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('a leave without a matching enter does not stick a later file drag', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragLeave(dropZone, fileDrag)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('dragging files over the drop zone shows it is ready to take them', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, fileDrag)
+  expect(within(dropZone).getByText(/let go/i)).toBeTruthy()
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+  expect(screen.getByLabelText(/drop export zips/i)).toBeTruthy()
+})
+
 test('a file with no supported export says so', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File(['hello'], 'notes.txt')] } })
@@ -60,4 +181,20 @@ test('a corrupt ZIP says the file could not be read', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File(['not a zip'], 'export.zip')] } })
   expect((await screen.findByRole('alert')).textContent).toMatch(/^Couldn't read that file: /)
+})
+
+const violations = async () =>
+  (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+
+test('the page has no axe violations before and after a drop', async () => {
+  render(<App />)
+  expect(await violations()).toEqual([])
+
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([badUberTrips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest('section')!
+  netflix.querySelector('details')!.open = true
+  expect(screen.getByRole('alert')).toBeTruthy()
+  expect(await violations()).toEqual([])
 })
