@@ -10,17 +10,17 @@ import { netflix } from './netflix'
 import { vendors } from '.'
 import { youtube } from './youtube'
 
-const get = (slides: Slide[], title: string) => {
+const headline = (slides: Slide[], title: string) => {
   const s = slides.find((x) => x.title === title)
   return s?.kind === 'stat' ? formatStat(s) : s?.items[0]?.label
 }
 
 test('netflix', () => {
   const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)
-  expect(get(s, 'Hours watched')).toBe('2')
-  expect(get(s, 'Top shows')).toBe('Stranger Things')
-  expect(get(s, 'Late-night sessions')).toBe('1')
-  expect(get(s, 'Favorite device')).toBe('Apple TV')
+  expect(headline(s, 'Hours watched')).toBe('2')
+  expect(headline(s, 'Top shows')).toBe('Stranger Things')
+  expect(headline(s, 'Late-night sessions')).toBe('1')
+  expect(headline(s, 'Favorite device')).toBe('Apple TV')
   expect(netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2020)).toEqual([])
 })
 
@@ -34,10 +34,10 @@ test('youtube', () => {
     { header: 'YouTube', title: 'Watched Old', time: '2025-06-03T15:00:00.000Z', subtitles: [{ name: 'Chan B' }] },
   ])
   const s = youtube.wrap({ 'watch-history.json': json }, 2026)
-  expect(get(s, 'Videos watched')).toBe('4')
-  expect(get(s, 'Top channels')).toBe('Chan A')
-  expect(get(s, 'Late-night videos')).toBe('1')
-  expect(get(s, 'Busiest month')).toBe('June')
+  expect(headline(s, 'Videos watched')).toBe('4')
+  expect(headline(s, 'Top channels')).toBe('Chan A')
+  expect(headline(s, 'Late-night videos')).toBe('1')
+  expect(headline(s, 'Busiest month')).toBe('June')
 })
 
 test('youtube rejects a history file that is not a list', () => {
@@ -53,10 +53,10 @@ test('amazon', () => {
 444,2025-03-01T10:00:00Z,USD,50.00,1,Closed,Old Thing
 `
   const s = amazon.wrap({ 'Retail.OrderHistory.1.csv': orders }, 2026)
-  expect(get(s, 'Orders placed')).toBe('2')
-  expect(get(s, 'Total spent')).toContain('26.00')
-  expect(get(s, 'Most ordered')).toBe('Coffee, Whole Bean')
-  expect(get(s, 'Busiest month')).toBe('February')
+  expect(headline(s, 'Orders placed')).toBe('2')
+  expect(headline(s, 'Total spent')).toContain('26.00')
+  expect(headline(s, 'Most ordered')).toBe('Coffee, Whole Bean')
+  expect(headline(s, 'Busiest month')).toBe('February')
 })
 
 test('load picks vendor files out of a zip and accepts loose files', async () => {

@@ -14,21 +14,21 @@ San Francisco,UberX,COMPLETED,2025-06-01 19:00:00 +0000 UTC,2025-06-01 19:00:00 
 
 test('uber', () => {
   const s = uber.wrap({ 'Uber Data/Rider/trips_data.csv': trips }, 2026)
-  const get = (t: string) => s.find((x) => x.title === t)
-  const shown = (t: string) => {
-    const x = get(t)
+  const slide = (t: string) => s.find((x) => x.title === t)
+  const headline = (t: string) => {
+    const x = slide(t)
     return x?.kind === 'stat' ? formatStat(x) : x?.items[0]?.label
   }
   const detail = (t: string) => {
-    const x = get(t)
+    const x = slide(t)
     return x?.kind === 'stat' ? x.detail : undefined
   }
-  expect(shown('Rides taken')).toBe('3')
+  expect(headline('Rides taken')).toBe('3')
   expect(detail('Rides taken')).toContain('47.50')
-  expect(shown('Miles traveled')).toBe('10')
-  expect(shown('Top cities')).toBe('San Francisco')
-  expect(shown('Late-night rides')).toBe('1')
-  expect(shown('Uber Eats orders')).toBe('1')
+  expect(headline('Miles traveled')).toBe('10')
+  expect(headline('Top cities')).toBe('San Francisco')
+  expect(headline('Late-night rides')).toBe('1')
+  expect(headline('Uber Eats orders')).toBe('1')
   expect(detail('Uber Eats orders')).toContain('32.00')
   expect(uber.wrap({ 'trips_data.csv': trips }, 2020)).toEqual([])
 })
