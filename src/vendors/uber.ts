@@ -10,7 +10,6 @@ const eatsFile = /eats_order_details[^/]*\.csv$/
 // "2026-03-01 01:30:00" is the local wall-clock time with no zone. "T" without "Z" makes Date read it as local, so late-night is the hour the rider saw.
 const parseLocal = (s = '') => new Date(s.replace(' ', 'T'))
 
-// shortcut: assumes one currency per year; mixed currencies get summed as the first row's currency.
 const money = (amount: number, currency?: string) =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode(currency) }).format(amount)
 
@@ -22,7 +21,6 @@ function rideSlides(rows: Row[], year: number): Slide[] {
     .filter((r) => r.at.getFullYear() === year)
   if (!rides.length) return []
 
-  // The export has no total-paid column, so the slide reports fares (tips and promotions are separate columns).
   const fares = rides.reduce((s, r) => s + num(r.original_fare_local || r.client_upfront_fare_local), 0)
   const cities = ranking('Top cities', rides.flatMap((r) => r.city_name || []), 'rides')
   const miles = rides.reduce((s, r) => s + num(r.trip_distance_miles), 0)
@@ -50,7 +48,6 @@ function eatsSlides(rows: Row[], year: number): Slide[] {
 
 export const uber: Vendor = {
   name: 'Uber',
-  // Only these two files are read; the export's profile, payment and app-analytics files never leave the ZIP.
   filePattern: /(rider_lifetime_trips|eats_order_details)[^/]*\.csv$/,
   how: 'Uber app → Account → Privacy → Download your data (or myprivacy.uber.com). Drop the ZIP, or Rider/rider_lifetime_trips-0.csv for rides and Eats/eats_order_details-0.csv for Eats (either or both).',
   wrap(files, year) {

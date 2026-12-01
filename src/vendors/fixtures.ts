@@ -10,17 +10,14 @@ Sam,2026-03-03 21:00:00,00:01:00,,Trailer Thing,TRAILER,iPhone,00:01:00,00:01:00
 Sam,2025-12-31 21:00:00,02:00:00,,Old Show: Season 1: Pilot,,iPhone,02:00:00,02:00:00,US (United States)
 `
 
-// Columns not given are left empty. Values must not contain commas.
 const csvOf = (header: string, rows: Record<string, string>[]) =>
   [header, ...rows.map((r) => header.split(',').map((h) => r[h] ?? '').join(','))].join('\n') + '\n'
 
-// The real header line of Uber's Rider/rider_lifetime_trips-N.csv; every row is synthetic.
 const uberTripsHeader =
   'city_name,profile_type,currency_code,timezone,flow,product_type_name,global_product_name,request_timestamp_local,request_timestamp_utc,request_lat,request_lng,begintrip_timestamp_local,begintrip_timestamp_utc,begintrip_lat,begintrip_lng,dropoff_timestamp_local,dropoff_timestamp_utc,dropoff_lat,dropoff_lng,destination_lat,destination_lng,eta,surge_multiplier,is_surged,has_destination,begintrip_string,destination_string,is_pool_matched,request_to_begin_distance_miles,request_to_begin_duration_seconds,trip_distance_miles,trip_duration_seconds,status,is_completed,is_fare_split,is_flat_rate,is_cash_trip,client_app_version,client_device,promotion_local,promotion_usd,credits_local,credits_usd,has_client_upfront_fare,client_upfront_fare_local,client_upfront_fare_usd,original_fare_local,original_fare_usd,base_fare_local,base_fare_usd,surge_fare_local,surge_fare_usd,minimum_fare_roundup_local,minimum_fare_roundup_usd,per_mile_fare_local,per_mile_fare_usd,per_minute_fare_local,per_minute_fare_usd,cancellation_fee_local,cancellation_fee_usd,rounding_down_amount_local,rounding_down_amount_usd,service_fee_local,service_fee_usd,toll_amount_local,toll_amount_usd,booking_fee_local,booking_fee_usd,tip_amount_local_currency,tip_currency_code,payment_type,card_number,fare_distance_miles,fare_duration_minutes,concierge_source_type,wait_time_fare_local,wait_time_fare_usd,driver_cancellation_reason,is_multidestination,long_distance_surcharge_local,long_distance_surcharge_usd,ufp_type,cancellation_type,is_directed_dispatch_trip,wait_duration_minutes,is_scheduled_trip,is_airport_trip'
 
 export const uberTrips = (rows: Record<string, string>[]) => csvOf(uberTripsHeader, rows)
 
-// 2026 has three rides (one late-night, one with only an upfront fare, one with only a request time) for $47.50 and 10.1 miles.
 export const uberTripsCsv = uberTrips([
   { city_name: 'San Francisco', currency_code: '', flow: 'UberX', product_type_name: 'uberX', status: 'completed', request_timestamp_local: '2026-03-01 01:20:00', begintrip_timestamp_local: '2026-03-01 01:30:00', trip_distance_miles: '4.6', original_fare_local: '20.00', client_upfront_fare_local: '21.00' },
   { city_name: 'San Francisco', currency_code: 'USD', flow: 'P2P', product_type_name: 'uberX', status: 'completed', request_timestamp_local: '2026-04-01 17:55:00', begintrip_timestamp_local: '2026-04-01 18:05:00', trip_distance_miles: '3.0', original_fare_local: '', client_upfront_fare_local: '15.00' },
@@ -32,11 +29,9 @@ export const uberTripsCsv = uberTrips([
   { city_name: 'San Francisco', currency_code: 'USD', flow: 'UberX', product_type_name: 'uberX', status: 'completed', request_timestamp_local: '2025-06-01 19:00:00', begintrip_timestamp_local: '2025-06-01 19:05:00', trip_distance_miles: '9', original_fare_local: '40.00' },
 ])
 
-// The real header line of Uber's Eats/eats_order_details-N.csv (one row per item); every row is synthetic.
 const uberEatsHeader =
   'City_Name,Restaurant_Name,Request_Time_Local,Final_Delivery_Time_Local,Order_Status,Item_Name,Item_quantity,Customizations,Customization_Cost_Local,Special_Instructions,Item_Price,Order_Price,Currency,Order_UUID,Device_Type,Create_Timestamp,original_item_uuid,eater_cart_sku_unit_price_local,sku_cost_local,Sku_Price_Local,Sku_Price_Usd,Fulfillment_Type,Processed_Date,Customization_Details'
 
-// 2026 has two completed orders (a 3-item one at $30.00 and a 1-item one at $15.50) for $45.50.
 export const uberEatsCsv = csvOf(uberEatsHeader, [
   { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Burrito', Item_quantity: '1', Item_Price: '12.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
   { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Tacos', Item_quantity: '2', Item_Price: '14.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
