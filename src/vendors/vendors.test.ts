@@ -21,15 +21,15 @@ test('load picks vendor files out of a zip and accepts loose files', async () =>
     'netflix-report/CONTENT_INTERACTION/ViewingActivity.csv': strToU8(netflixCsv),
     'netflix-report/README.txt': strToU8('ignore me'),
   })
-  const loaded = await load([new File([zip], 'netflix.zip'), new File(['x'], 'trips_data.csv')], vendors)
+  const loaded = await load([new File([zip], 'netflix.zip'), new File(['x'], 'rider_lifetime_trips-0.csv')], vendors)
   expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([
     ['Netflix', ['netflix-report/CONTENT_INTERACTION/ViewingActivity.csv']],
-    ['Uber', ['trips_data.csv']],
+    ['Uber', ['rider_lifetime_trips-0.csv']],
   ])
   expect(await load([new File(['x'], 'random.txt')], vendors)).toEqual([])
 })
 
 test('load only matches the vendors it is given', async () => {
-  const loaded = await load([new File([netflixCsv], 'ViewingActivity.csv'), new File(['x'], 'trips_data.csv')], [uber])
+  const loaded = await load([new File([netflixCsv], 'ViewingActivity.csv'), new File(['x'], 'rider_lifetime_trips-0.csv')], [uber])
   expect(loaded.map((l) => l.vendor.name)).toEqual(['Uber'])
 })

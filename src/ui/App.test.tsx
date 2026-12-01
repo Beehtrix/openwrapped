@@ -4,14 +4,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
-import { netflixCsv } from '../vendors/fixtures'
+import { netflixCsv, uberTrips } from '../vendors/fixtures'
 import App from './App'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
 
-const badUberTrips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
-COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
-`
+const badUberTrips = uberTrips([{ status: 'completed', begintrip_timestamp_local: '2026-03-01 02:05:00', original_fare_local: '20.00', currency_code: '$' }])
 
 let scrolledTo: Element[] = []
 beforeEach(() => {
@@ -56,7 +54,7 @@ test('the page brings the results into view after a load', async () => {
 test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-    target: { files: [new File([badUberTrips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+    target: { files: [new File([badUberTrips], 'rider_lifetime_trips-0.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
 
   const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest('section')!
@@ -191,7 +189,7 @@ test('the page has no axe violations before and after a drop', async () => {
   expect(await violations()).toEqual([])
 
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-    target: { files: [new File([badUberTrips], 'trips_data.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+    target: { files: [new File([badUberTrips], 'rider_lifetime_trips-0.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest('section')!
   netflix.querySelector('details')!.open = true
