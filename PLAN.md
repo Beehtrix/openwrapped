@@ -38,7 +38,8 @@ src/
 ### Add a vendor
 1. Write `src/vendors/<name>.ts` exporting a `Vendor`: a `files` regex for the paths it reads (also how
    an export is detected), a one-line `how`, and `wrap(files, year)` returning `Slide[]`. Guard every
-   field read from the user's file. `wrap` may throw; the page shows the message.
+   field read from the user's file. `wrap` may throw a readable error, which the page shows. Every slide it
+   returns must render without throwing, so validate file data in `wrap` (e.g. `currencyCode` in `ingest/csv.ts`).
 2. Add it to `src/vendors/index.ts`.
 3. Add a test with a fixture next to it.
 

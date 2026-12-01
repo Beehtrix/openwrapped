@@ -18,7 +18,7 @@ const SAMPLE_RATE = 48000
 export type ExportOptions = {
   render: Render
   duration: number
-  format: Format
+  format: Pick<Format, 'w' | 'h'>
   audio: AudioBuffer | null
   onProgress: (p: number) => void
 }
