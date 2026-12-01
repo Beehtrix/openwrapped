@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest'
 import type { RankingSlide } from './domain'
 import { formatStat, rankingLines, topLabel } from './format'
+import { currencyCode } from './ingest/csv'
 
-const usd = { style: 'currency', currency: 'USD' } as const
+const usd = { style: 'currency', currency: currencyCode('USD') } as const
 
 test('formatStat counts money up and keeps its cents', () => {
   expect(formatStat({ kind: 'stat', title: 'Spent', value: 2916.87, format: usd }, 0.5, 'en-US')).toBe('$1,458.44')
@@ -26,7 +27,7 @@ test('formatStat leaves names alone', () => {
 })
 
 test('formatStat counts up in a non-English locale', () => {
-  const eur = { style: 'currency', currency: 'EUR' } as const
+  const eur = { style: 'currency', currency: currencyCode('EUR') } as const
   expect(formatStat({ kind: 'stat', title: 'Spent', value: 2916.87, format: eur }, 0.5, 'de-DE')).toBe('1.458,44 €')
   expect(formatStat({ kind: 'stat', title: 'Orders', value: 2_000_000 }, 0.5, 'de-DE')).toBe('1.000.000')
 })
