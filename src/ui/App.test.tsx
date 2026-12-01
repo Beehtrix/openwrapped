@@ -7,6 +7,8 @@ import { vendors } from '../vendors'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
 
+const fileDrag = { dataTransfer: { types: ['Files'] } }
+
 const badUberTrips = `Trip or Order Status,Request Time,Begin Trip Time,Fare Amount,Fare Currency
 COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
 `
@@ -72,7 +74,7 @@ test('dropping files onto the drop zone reads them like picking them', async () 
 test('the drop zone returns to idle after files are dropped on it', async () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
-  fireEvent.dragEnter(dropZone)
+  fireEvent.dragEnter(dropZone, fileDrag)
   fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
@@ -82,11 +84,11 @@ test('the drop zone returns to idle after files are dropped on it', async () => 
 test('a drag after a drop still resets when it leaves', async () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
-  fireEvent.dragEnter(dropZone)
+  fireEvent.dragEnter(dropZone, fileDrag)
   fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-  fireEvent.dragEnter(dropZone)
-  fireEvent.dragLeave(dropZone)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
 })
 
@@ -123,12 +125,12 @@ test('the header link leads to export steps for every supported service', () => 
 test('the drop zone stays ready while the drag moves over its own text', () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
-  fireEvent.dragEnter(dropZone)
+  fireEvent.dragEnter(dropZone, fileDrag)
   const title = within(dropZone).getByText(/let go/i)
-  fireEvent.dragEnter(title)
-  fireEvent.dragLeave(dropZone)
+  fireEvent.dragEnter(title, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeTruthy()
-  fireEvent.dragLeave(title)
+  fireEvent.dragLeave(title, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
 })
 
@@ -136,19 +138,35 @@ test('a drag that starts on the choose-files button and leaves without dropping 
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
   const button = within(dropZone).getByText(/or choose files/i)
-  fireEvent.dragEnter(button)
-  fireEvent.dragEnter(dropZone)
-  fireEvent.dragLeave(button)
-  fireEvent.dragLeave(dropZone)
+  fireEvent.dragEnter(button, fileDrag)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(button, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('dragging text over the drop zone does not offer to read it', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, { dataTransfer: { types: ['text/plain'] } })
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('a leave without a matching enter does not stick a later file drag', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragLeave(dropZone, fileDrag)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
 })
 
 test('dragging files over the drop zone shows it is ready to take them', () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
-  fireEvent.dragEnter(dropZone, { dataTransfer: { types: ['Files'] } })
+  fireEvent.dragEnter(dropZone, fileDrag)
   expect(within(dropZone).getByText(/let go/i)).toBeTruthy()
-  fireEvent.dragLeave(dropZone)
+  fireEvent.dragLeave(dropZone, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
   expect(screen.getByLabelText(/drop export zips/i)).toBeTruthy()
 })

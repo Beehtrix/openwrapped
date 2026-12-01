@@ -17,13 +17,16 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
     <label
       className="drop"
       data-state={state}
-      onDragEnter={() => {
+      onDragEnter={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return
         depth.current++
         setOver(true)
       }}
       onDragOver={(e) => e.preventDefault()}
-      onDragLeave={() => {
-        if (--depth.current === 0) setOver(false)
+      onDragLeave={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return
+        depth.current = Math.max(0, depth.current - 1)
+        if (!depth.current) setOver(false)
       }}
       onDrop={(e) => {
         e.preventDefault()
