@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { vendors } from '../vendors'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
@@ -10,6 +11,11 @@ const year = 2026
 
 export default function App() {
   const { wraps, error, busy, addFiles } = useWraps(vendors, year)
+  const results = useRef<HTMLDivElement>(null)
+  // Results land below the fold on most screens; bring them into view after each load. jsdom has no scrollIntoView.
+  useEffect(() => {
+    if (wraps.length) results.current?.scrollIntoView?.({ block: 'start' })
+  }, [wraps])
   return (
     <>
       <header className="site-header">
@@ -22,6 +28,7 @@ export default function App() {
             <h1>Your {year}, wrapped.</h1>
             <p className="lede">Turn your data exports into story slides and a video you can share.</p>
             <DropZone busy={busy} onFiles={addFiles} />
+            {error && <p role="alert" className="callout callout-error">{error}</p>}
             <p className="privacy">Read in your browser. Nothing is uploaded.</p>
             <div className="chips">
               <span>Works with</span>
@@ -34,10 +41,11 @@ export default function App() {
           </div>
           <SampleStack />
         </section>
-        {error && <p role="alert" className="error">{error}</p>}
-        {wraps.map((w) => (
-          <WrapSection key={w.name} wrap={w} year={year} />
-        ))}
+        <div ref={results} className="results">
+          {wraps.map((w) => (
+            <WrapSection key={w.name} wrap={w} year={year} />
+          ))}
+        </div>
         <ExportGuide vendors={vendors} />
       </main>
     </>
