@@ -1,6 +1,6 @@
 import { UMAMI_HOST, validId } from './analytics'
 
-const github = [
+const githubGetOnlyPaths = [
   'https://api.github.com/search/users',
   'https://api.github.com/search/commits',
   'https://api.github.com/search/issues',
@@ -10,7 +10,7 @@ const github = [
 export function cspFor(umamiWebsiteId: string | undefined) {
   return [
     "default-src 'self'",
-    `connect-src ${github}${validId(umamiWebsiteId) ? ` ${UMAMI_HOST}/api/send` : ''}`,
+    `connect-src ${githubGetOnlyPaths}${validId(umamiWebsiteId) ? ` ${UMAMI_HOST}/api/send` : ''}`,
     "img-src 'self' data:",
     "worker-src 'self' blob:",
     "object-src 'none'",
