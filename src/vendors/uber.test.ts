@@ -40,3 +40,8 @@ test('uber rejects a malformed currency code inside wrap', () => {
   const bad = uberTrips([{ status: 'completed', begintrip_timestamp_local: '2026-03-01 02:05:00', original_fare_local: '20.00', currency_code: '$' }])
   expect(() => uber.wrap({ 'rider_lifetime_trips-0.csv': bad }, 2026)).toThrow(/\$/)
 })
+
+test('uber keeps a city name that contains a comma', () => {
+  const trips = uberTrips([{ city_name: 'Washington, DC', status: 'completed', begintrip_timestamp_local: '2026-03-01 12:00:00', currency_code: 'USD' }])
+  expect(headline(uber.wrap({ 'rider_lifetime_trips-0.csv': trips }, 2026), 'Top cities')).toBe('Washington, DC')
+})
