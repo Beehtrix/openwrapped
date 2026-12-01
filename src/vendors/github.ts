@@ -134,7 +134,6 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     }
   }
 
-  // Search, not /users/{h}: connect-src can then list exact read-only paths, and /users/ has write endpoints under it.
   const users = await json(
     `/search/users?q=user:${encodeURIComponent(handle)}&per_page=1`,
     noSuchUser, // GitHub answers 422 when user: names no account
