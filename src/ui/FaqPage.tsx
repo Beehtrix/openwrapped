@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { validId } from '../analytics'
+import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 
@@ -87,7 +87,7 @@ export function FaqPage() {
   return (
     <main className="doc">
       <h1>Questions, answered.</h1>
-      {faq(validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined).map(([q, a]) => (
+      {faq(analyticsOn()).map(([q, a]) => (
         <div key={q} className="qa">
           <h2>{q}</h2>
           <div>{a}</div>

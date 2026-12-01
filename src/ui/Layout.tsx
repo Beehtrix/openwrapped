@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { validId } from '../analytics'
+import { analyticsOn } from '../analytics'
 import { vendors } from '../vendors'
 
 const base = import.meta.env.BASE_URL
@@ -21,7 +21,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <p className="footer-mark">OpenWrapped</p>
           <p>
             Your files are read in this browser tab and never leave your device.{' '}
-            {validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) ? 'No accounts, no cookies. Anonymous page counts, no personal data.' : 'No accounts, no cookies, no tracking.'}
+            {analyticsOn() ? 'No accounts, no cookies. Anonymous page counts, no personal data.' : 'No accounts, no cookies, no tracking.'}
           </p>
           <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))}.</p>
           <p>Open source under the MIT license.</p>

@@ -26,6 +26,8 @@ export function trySaveOptOut(out: boolean) {
 
 export const doNotTrack = () => navigator.doNotTrack === '1'
 
+export const analyticsOn = () => validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined
+
 export function count(rawId: string | undefined) {
   const id = validId(rawId)
   if (!id || doNotTrack() || optedOut() || document.querySelector('script[data-website-id]')) return

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { doNotTrack, optedOut, trySaveOptOut, validId } from '../analytics'
+import { analyticsOn, doNotTrack, optedOut, trySaveOptOut } from '../analytics'
 import { vendors } from '../vendors'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
@@ -69,7 +69,7 @@ const uncounted: [string, ReactNode][] = [
 ]
 
 export function PrivacyPage() {
-  const analyticsOn = validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined
+  const counting = analyticsOn()
   const sections: [string, ReactNode][] = [
     [
       'Who runs OpenWrapped',
@@ -84,18 +84,18 @@ export function PrivacyPage() {
         <p>Nothing from your files is stored. Close the tab and they're gone.</p>
         <p>
           The page's security policy tells your browser to block connections to other servers
-          {analyticsOn ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used." : ', so the page couldn\'t send your files anywhere.'}
+          {counting ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used." : ', so the page couldn\'t send your files anywhere.'}
         </p>
       </>,
     ],
-    ...(analyticsOn ? counted : uncounted),
+    ...(counting ? counted : uncounted),
     ['Contact', <p>Write to {email} with any question about privacy on OpenWrapped.</p>],
   ]
   return (
     <main className="doc">
       <h1>Privacy</h1>
       <p className="lede">
-        {analyticsOn ? 'Your files never leave your browser. The site counts page views, with no cookies.' : 'Your files never leave your browser, and nothing on this site tracks you.'}
+        {counting ? 'Your files never leave your browser. The site counts page views, with no cookies.' : 'Your files never leave your browser, and nothing on this site tracks you.'}
       </p>
       <p className="updated">Last updated 1 December 2026</p>
       {sections.map(([heading, body]) => (
