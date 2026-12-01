@@ -67,6 +67,25 @@ test('dropping files onto the drop zone reads them like picking them', async () 
   expect(await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
+test('the drop zone returns to idle after files are dropped on it', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone)
+  fireEvent.drop(dropZone, { dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+  expect(within(dropZone).getByText(/drop export zips/i)).toBeTruthy()
+})
+
+test('the drop zone says it is reading while files load', async () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
+  expect(within(dropZone).getByText(/reading/i)).toBeTruthy()
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(within(dropZone).queryByText(/reading/i)).toBeNull()
+})
+
 test('the example slides in the hero are not mistaken for a real wrap', () => {
   render(<App />)
   expect(screen.getByText(/example slides/i)).toBeTruthy()
@@ -78,7 +97,7 @@ test('the header link leads to export steps for every supported service', () => 
   render(<App />)
   const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')!
   const guide = document.querySelector<HTMLElement>(href)!
-  expect(within(guide).getAllByRole('listitem').length).toBeGreaterThan(vendors.length)
+  expect(within(guide).getAllByRole('list')[0]!.children).toHaveLength(3)
   for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
 })
 
@@ -131,5 +150,6 @@ COMPLETED,2026-03-01 02:00:00 +0000 UTC,2026-03-01 02:05:00 +0000 UTC,20.00,$
   })
   const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest('section')!
   netflix.querySelector('details')!.open = true
+  expect(screen.getByRole('alert')).toBeTruthy()
   expect(await violations()).toEqual([])
 })
