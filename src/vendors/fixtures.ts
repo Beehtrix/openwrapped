@@ -32,7 +32,9 @@ export const uberTripsCsv = uberTrips([
 const uberEatsHeader =
   'City_Name,Restaurant_Name,Request_Time_Local,Final_Delivery_Time_Local,Order_Status,Item_Name,Item_quantity,Customizations,Customization_Cost_Local,Special_Instructions,Item_Price,Order_Price,Currency,Order_UUID,Device_Type,Create_Timestamp,original_item_uuid,eater_cart_sku_unit_price_local,sku_cost_local,Sku_Price_Local,Sku_Price_Usd,Fulfillment_Type,Processed_Date,Customization_Details'
 
-export const uberEatsCsv = csvOf(uberEatsHeader, [
+export const uberEats = (rows: Record<string, string>[]) => csvOf(uberEatsHeader, rows)
+
+export const uberEatsCsv = uberEats([
   { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Burrito', Item_quantity: '1', Item_Price: '12.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
   { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Tacos', Item_quantity: '2', Item_Price: '14.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
   { Restaurant_Name: 'Taqueria Uno', Request_Time_Local: '2026-02-10 19:00:00', Order_Status: 'completed', Item_Name: 'Horchata', Item_quantity: '1', Item_Price: '4.00', Order_Price: '30.00', Currency: 'USD', Order_UUID: 'order-a' },
