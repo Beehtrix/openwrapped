@@ -2,15 +2,17 @@ import type { ReactNode } from 'react'
 import { validId } from '../analytics'
 import { vendors } from '../vendors'
 
+const base = import.meta.env.BASE_URL
+
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="site-header">
-        <a className="wordmark" href="./">OpenWrapped</a>
+        <a className="wordmark" href={base}>OpenWrapped</a>
         <nav aria-label="Site">
-          <a href="./#how">Get your data</a>
-          <a href="faq.html">FAQ</a>
-          <a href="privacy.html">Privacy</a>
+          <a href={`${base}#how`}>Get your data</a>
+          <a href={`${base}faq.html`}>FAQ</a>
+          <a href={`${base}privacy.html`}>Privacy</a>
         </nav>
       </header>
       {children}
@@ -24,8 +26,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendors.map((v) => v.name))}.</p>
           <p>Open source under the MIT license.</p>
           <nav aria-label="Footer" className="footer-links">
-            <a href="faq.html">FAQ</a>
-            <a href="privacy.html">Privacy</a>
+            <a href={`${base}faq.html`}>FAQ</a>
+            <a href={`${base}privacy.html`}>Privacy</a>
           </nav>
         </div>
       </footer>

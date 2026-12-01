@@ -36,8 +36,8 @@ test('the services answer lists every supported service', () => {
 
 test('the FAQ points to the export steps and to the privacy page', () => {
   render(<FaqPage />)
-  expect(within(answerTo('How do I get my data?')).getByRole('link').getAttribute('href')).toBe('./#how')
-  expect(within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href')).toBe('privacy.html')
+  expect(within(answerTo('How do I get my data?')).getByRole('link').getAttribute('href')).toBe(`${import.meta.env.BASE_URL}#how`)
+  expect(within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href')).toBe(`${import.meta.env.BASE_URL}privacy.html`)
 })
 
 test('the FAQ page has no axe violations', async () => {

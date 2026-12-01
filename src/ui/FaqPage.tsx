@@ -3,6 +3,7 @@ import { validId } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 
+const base = import.meta.env.BASE_URL
 const names = vendors.map((v) => v.name)
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(names)
@@ -30,7 +31,7 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
     'How do I get my data?',
     <p>
       Ask the service for a copy of your data. It emails you a download link when the file is ready. The steps for each service are under{' '}
-      <a href="./#how">Get your data</a>. Drop the ZIP as it arrives. You don't need to unzip it.
+      <a href={`${base}#how`}>Get your data</a>. Drop the ZIP as it arrives. You don't need to unzip it.
     </p>,
   ],
   [
@@ -66,11 +67,11 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
         Page counts, with Umami Cloud: the page you opened, the page you came from, your browser, device type, screen size, language and
         country. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
         you used. The{' '}
-        <a href="privacy.html">privacy page</a> has the details and a switch to opt out.
+        <a href={`${base}privacy.html`}>privacy page</a> has the details and a switch to opt out.
       </p>
     ) : (
       <p>
-        Nothing. The site doesn't count your visits. The <a href="privacy.html">privacy page</a> lists everything it does with your data.
+        Nothing. The site doesn't count your visits. The <a href={`${base}privacy.html`}>privacy page</a> lists everything it does with your data.
       </p>
     ),
   ],
