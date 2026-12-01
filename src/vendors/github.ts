@@ -79,6 +79,11 @@ const perPage = 100
 const maxPages = 5
 
 const unreadable = () => new Error("GitHub sent an answer this page can't read.")
+class RateLimited extends Error {
+  constructor() {
+    super("GitHub's limit for signed-out lookups was hit. Try again in a minute.")
+  }
+}
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
 function totalCount(body: unknown) {
@@ -112,13 +117,13 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
       res = await get(`${api}${path}`, {
         headers: { Accept: 'application/vnd.github+json' },
         cache: 'no-store',
+        signal: AbortSignal.timeout(15_000),
       })
     } catch {
       throw new Error("Couldn't reach GitHub.")
     }
     if (res.status === 404) throw new Error(`No GitHub user named ${handle}.`)
-    if (res.status === 403 || res.status === 429)
-      throw new Error("GitHub's limit for signed-out lookups was hit. Try again in a minute.")
+    if (res.status === 403 || res.status === 429) throw new RateLimited()
     if (!res.ok) throw new Error(`GitHub answered ${res.status}.`)
     try {
       return await res.json()
@@ -133,20 +138,29 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
   const author = `author:${encodeURIComponent(login)}`
   const range = `${year}-01-01..${year}-12-31`
 
+  const searchCommits = async (page: number) =>
+    commitPage(
+      await json(
+        `/search/commits?q=${author}+author-date:${range}&sort=author-date&per_page=${perPage}&page=${page}`,
+      ),
+    )
+
+  // Page 1 gives the total, so the pages it needs go out together instead of one after another.
   async function commits() {
-    const sample: Activity['sample'] = []
-    let total = 0
-    for (let page = 1; page <= maxPages; page++) {
-      const found = commitPage(
-        await json(
-          `/search/commits?q=${author}+author-date:${range}&sort=author-date&per_page=${perPage}&page=${page}`,
-        ),
-      )
-      total = found.total
-      sample.push(...found.commits)
-      if (found.commits.length < perPage || sample.length >= total) break
+    const first = await searchCommits(1)
+    const pages =
+      first.commits.length < perPage ? 1 : Math.min(maxPages, Math.ceil(first.total / perPage))
+    const later = await Promise.allSettled(
+      Array.from({ length: pages - 1 }, (_, i) => searchCommits(i + 2)),
+    )
+    const sample = [...first.commits]
+    for (const page of later) {
+      // A rate limit part way keeps the newest commits already here; the slides say they are a sample.
+      if (page.status === 'rejected' && page.reason instanceof RateLimited) break
+      if (page.status === 'rejected') throw page.reason
+      sample.push(...page.value.commits)
     }
-    return { total, sample }
+    return { total: first.total, sample }
   }
   const opened = async (type: 'pr' | 'issue') =>
     totalCount(await json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=1`))

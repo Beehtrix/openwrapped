@@ -147,13 +147,17 @@ const fullPage = (n = 100) =>
     commitItem(`2026-05-${String((i % 28) + 1).padStart(2, '0')}T12:00:00.000Z`),
   )
 
-const github = (pages: { total: number; items: unknown[] }[], prs = 3, issues = 1) =>
+type Page = { total: number; items: unknown[] } | { status: number }
+
+const github = (pages: Page[], prs = 3, issues = 1) =>
   stubFetch((url) => {
     if (url.endsWith('/users/octocat')) return { status: 200, body: user }
     if (url.includes('type:pr')) return { status: 200, body: issueCount(prs) }
     if (url.includes('type:issue')) return { status: 200, body: issueCount(issues) }
     const page = Number(new URL(url).searchParams.get('page'))
     const p = pages[page - 1]
+    if (p && 'status' in p)
+      return { status: p.status, body: { message: 'API rate limit exceeded' } }
     return { status: 200, body: p ? commitPage(p.total, p.items) : commitPage(0, []) }
   })
 
@@ -212,7 +216,7 @@ test("commit times are read on the committer's clock, so a 1:30am commit anywher
   ])
 })
 
-test('commit pages stop at the first short page', async () => {
+test('commit pages ask only for the pages the total needs', async () => {
   const { get, calls } = github([
     { total: 250, items: fullPage() },
     { total: 250, items: fullPage() },
@@ -220,6 +224,44 @@ test('commit pages stop at the first short page', async () => {
   ])
   await fetchGithub(handle('octocat'), 2026, get)
   expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(3)
+})
+
+test('a short first page asks for no more, whatever the total says', async () => {
+  const { get, calls } = github([{ total: 250, items: fullPage(80) }])
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(1)
+})
+
+test('after the first page, the remaining commit pages are asked for together', async () => {
+  let inFlight = 0
+  let most = 0
+  const page = commitPage(1234, fullPage())
+  const get = async (url: string) => {
+    const later = url.includes('search/commits') && !url.endsWith('page=1')
+    if (later) most = Math.max(most, ++inFlight)
+    await new Promise((r) => setTimeout(r, 5))
+    if (later) inFlight--
+    const body = url.includes('/users/') ? user : url.includes('commits') ? page : issueCount(0)
+    return new Response(JSON.stringify(body))
+  }
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(most).toBe(4)
+})
+
+test('a rate limit on a later commit page keeps the pages that arrived and says the rest is sampled', async () => {
+  const full = { total: 1234, items: fullPage() }
+  const { get } = github([full, full, { status: 403 }, full, full])
+  const slides = await fetchGithub(handle('octocat'), 2026, get)
+  expect(slides[0]).toMatchObject({ title: 'Commits', value: 1234 })
+  expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({
+    detail: 'Made between midnight and 4am, in your latest 200 commits',
+  })
+})
+
+test('any other failure on a later commit page still fails the lookup', async () => {
+  const full = { total: 1234, items: fullPage() }
+  const { get } = github([full, { status: 502 }, full, full, full])
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow('GitHub answered 502.')
 })
 
 test('commit pages stop once the total is reached, without asking for an empty page', async () => {

@@ -31,11 +31,6 @@ export default function App() {
           </p>
           <DropZone busy={busy} onFiles={addFiles} />
           <HandleForm busy={lookingUp} onHandle={addHandle} />
-          {error && (
-            <p role="alert" className="callout callout-error">
-              {error}
-            </p>
-          )}
           <p className="privacy">
             Files are read in your browser and never uploaded. A GitHub lookup sends only your
             handle to GitHub.
@@ -48,6 +43,12 @@ export default function App() {
               ))}
             </ul>
           </div>
+          {/* Last in the hero copy, so an answer that arrives late pushes nothing in the hero down. */}
+          {error && (
+            <p role="alert" className="callout callout-error">
+              {error}
+            </p>
+          )}
         </div>
         <SampleStack />
       </section>
