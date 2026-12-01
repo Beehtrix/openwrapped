@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-01 (job 004-uber-csv-uploads refreshed the measured rows)
+Last reviewed: 2026-12-01 (job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes)
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -9,7 +9,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-expect-error`, `eslint-disable`
 - No unimplemented stubs: `throw new Error('Not implemented')`, empty `catch {}` that swallows an error the user should see
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message
-- No network calls from app code, and the build CSP (`connect-src 'none'`) stays as is. Privacy is the product.
+- No network calls from app code except Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global Privacy Control. File contents, file names, parsed data and vendor names never go to analytics. The build CSP allows only the Umami Cloud host(s) beyond `'self'` (today `connect-src https://gateway.umami.is/api/send`, the one endpoint the tracker posts to; the tracker is vendored, so `script-src` stays `'self'`, and its `data-domains` limits counting to openwrapped.com), and stays `connect-src 'none'` when no ID is set. Privacy is the product.
 - No secrets in source
 - This file does not get weakened to make a change pass
 
@@ -22,19 +22,20 @@ Read this before writing code. Do not weaken it to make a change pass.
 | Tests | All pass | `pnpm test` | every commit |
 | Build | Succeeds | `pnpm build` | every commit |
 | Accessibility | Zero axe violations, all rules on, on the page before and after a drop (studio open, an error callout shown). jsdom has no layout, so contrast is also checked in a real browser: every text pair AA in light and dark | `axe-core` in `src/ui/App.test.tsx` (`pnpm test`); contrast by hand/script in Chrome | every commit; contrast on UI changes |
-| Architecture | `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**` (the vendor list is passed in). `src/video/**` imports nothing from `src/ui/**`. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
+| Accessibility (pages) | Zero axe violations, all rules on, on the FAQ page (page counting on and off) and on the privacy page with page counting on (box ticked and unticked) and off. The index page's check renders it inside `Layout`, as shipped. Contrast as above | `axe-core` in `src/ui/FaqPage.test.tsx` and `src/ui/PrivacyPage.test.tsx` (`pnpm test`); contrast in Chrome | every commit; contrast on UI changes |
+| Architecture | `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**` (the vendor list is passed in). `src/video/**` imports nothing from `src/ui/**`. `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
 | Trust boundary | Data parsed from user files is shape-checked or guarded before use; no `!` or `as T` on it without a guard | review | review |
 
 Why architecture as a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs to keep, and ESLint already ships the rule, so it costs no new tool.
 
 ## Measured, not yet enforced
 
-| Metric | Today (after job 004; main @ 071ab27 in brackets) | Direction |
+| Metric | Today (after jobs 004 and 003; main @ 1285ec7 in brackets) | Direction |
 |---|---|---|
-| JS bundle, gzip | 146.07 kB (145.9 kB) | must not grow by more than 2 kB without a reason in the PR |
-| CSS bundle, gzip | 3.9 kB (3.9 kB) | report in the PR when it changes |
+| JS bundle, gzip | 147.1 kB across the index page's bundled chunks (146.1 kB); FAQ and privacy pages 71.1 kB and 71.2 kB (no such pages). Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule | must not grow by more than 2 kB without a reason in the PR |
+| CSS bundle, gzip | 4.2 kB (3.9 kB) | report in the PR when it changes |
 | Display font | one self-hosted variable family, latin subset 29.7 kB woff2, `font-display: swap` | no remote fonts (CSP); a second family needs a reason in the PR |
-| Test count | 49 (37) | must not fall |
+| Test count | 82 (49) | must not fall |
 
 ## Not enforced (and why)
 

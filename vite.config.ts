@@ -1,20 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { cspFor } from './src/csp'
 
-// No network access at all: user data cannot leave the page. Build-only because dev HMR needs a websocket.
-// blob: workers are mediabunny's own encoder helpers; they inherit this CSP, so connect-src 'none' still binds them.
-const csp = "default-src 'self'; connect-src 'none'; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
-
-export default defineConfig({
-  base: './',
-  plugins: [
-    react(),
-    {
-      name: 'csp',
-      apply: 'build',
-      transformIndexHtml: () => [
-        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
-      ],
-    },
-  ],
+// The CSP is build-only because dev HMR needs a websocket.
+export default defineConfig(({ mode }) => {
+  const csp = cspFor(loadEnv(mode, '.', 'VITE_').VITE_UMAMI_WEBSITE_ID)
+  return {
+    base: './',
+    build: { rolldownOptions: { input: ['index.html', 'faq.html', 'privacy.html'] } },
+    plugins: [
+      react(),
+      {
+        name: 'csp',
+        apply: 'build',
+        transformIndexHtml: () => [
+          { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
+        ],
+      },
+    ],
+  }
 })

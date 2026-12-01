@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { Layout } from './Layout'
+
+// The build uses base './' (relative links for sub-path hosting); tests run with '/'.
+const base = import.meta.env.BASE_URL
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllEnvs()
+})
+
+const hrefs = (scope: HTMLElement) => Object.fromEntries(within(scope).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]))
+
+test('the header links home, to the export steps, the FAQ and the privacy page', () => {
+  render(<Layout page="faq"><main /></Layout>)
+  expect(hrefs(screen.getByRole('banner'))).toEqual({
+    OpenWrapped: base,
+    'Get your data': `${base}#how`,
+    FAQ: `${base}faq.html`,
+    Privacy: `${base}privacy.html`,
+  })
+})
+
+test('the footer links to the FAQ and the privacy page', () => {
+  render(<Layout page="faq"><main /></Layout>)
+  expect(hrefs(screen.getByRole('contentinfo'))).toMatchObject({ FAQ: `${base}faq.html`, Privacy: `${base}privacy.html` })
+})
+
+test('the footer promises no tracking only when nothing is counted', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  render(<Layout page="faq"><main /></Layout>)
+  const counted = screen.getByRole('contentinfo').textContent
+  expect(counted).toMatch(/No accounts, no cookies, page counts only\./)
+  expect(counted).not.toMatch(/personal data/)
+  expect(counted).not.toMatch(/no (analytics|tracking)/i)
+
+  cleanup()
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  render(<Layout page="faq"><main /></Layout>)
+  expect(screen.getByRole('contentinfo').textContent).toMatch(/No accounts, no cookies, no tracking\./)
+})
+
+test('the current page is marked in the header and the footer, and nothing else is', () => {
+  const current = () =>
+    screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('aria-current') === 'page')
+      .map((a) => [a.textContent, a.closest('header, footer')!.tagName])
+  render(<Layout page="privacy"><main /></Layout>)
+  expect(current()).toEqual([
+    ['Privacy', 'HEADER'],
+    ['Privacy', 'FOOTER'],
+  ])
+
+  cleanup()
+  render(<Layout page="faq"><main /></Layout>)
+  expect(current()).toEqual([
+    ['FAQ', 'HEADER'],
+    ['FAQ', 'FOOTER'],
+  ])
+
+  cleanup()
+  render(<Layout page="home"><main /></Layout>)
+  expect(current()).toEqual([])
+})
+
+test('on the home page the wordmark is not a link, so clicking it cannot reload away a wrap', () => {
+  render(<Layout page="home"><main /></Layout>)
+  const banner = screen.getByRole('banner')
+  expect(within(banner).getByText('OpenWrapped').closest('a')).toBeNull()
+  expect(within(banner).getAllByRole('link').map((a) => a.textContent)).toEqual(['Get your data', 'FAQ', 'Privacy'])
+})
+
+test('on the home page Get your data is a pure fragment link, so it scrolls instead of reloading away a wrap', () => {
+  render(<Layout page="home"><main /></Layout>)
+  expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Get your data' }).getAttribute('href')).toBe('#how')
+})

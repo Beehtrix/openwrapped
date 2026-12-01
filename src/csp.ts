@@ -1,0 +1,14 @@
+import { UMAMI_HOST, validId } from './analytics'
+
+// blob: workers are mediabunny's own encoder helpers; they inherit this CSP, so connect-src binds them too.
+export function cspFor(umamiWebsiteId: string | undefined) {
+  return [
+    "default-src 'self'",
+    `connect-src ${validId(umamiWebsiteId) ? `${UMAMI_HOST}/api/send` : "'none'"}`,
+    "img-src 'self' data:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
+}
