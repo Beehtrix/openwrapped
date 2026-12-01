@@ -12,13 +12,13 @@ export function parseHandle(raw: string): Handle | undefined {
 
 export type Activity = {
   commits: number
-  sample: { at: Date; repo: string }[]
+  sample: { wallClock: Date; repo: string }[]
   pulls: number
   issues: number
 }
 
 export function githubSlides({ commits, sample, pulls, issues }: Activity): Slide[] {
-  const dates = sample.map((c) => c.at)
+  const dates = sample.map((c) => c.wallClock)
   // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 500 commits; add pages or a token if heavy users want exact figures.
   const partial = sample.length < commits
   const note = partial ? `, in your latest ${sample.length} commits` : ''
@@ -87,10 +87,10 @@ function totalCount(body: unknown) {
 function commitOf(item: unknown): Activity['sample'][number] {
   const author = isRecord(item) && isRecord(item.commit) ? item.commit.author : undefined
   const date = isRecord(author) && typeof author.date === 'string' ? author.date : ''
-  const wallClock = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.exec(date)?.[0]
+  const clock = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.exec(date)?.[0]
   const repo = isRecord(item) && isRecord(item.repository) ? item.repository.full_name : undefined
-  if (!wallClock || typeof repo !== 'string') throw unreadable()
-  return { at: new Date(wallClock), repo }
+  if (!clock || typeof repo !== 'string') throw unreadable()
+  return { wallClock: new Date(clock), repo }
 }
 
 function commitPage(body: unknown) {

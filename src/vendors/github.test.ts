@@ -33,16 +33,16 @@ test.each([
   expect(parseHandle(raw)).toBeUndefined()
 })
 
-const at = (iso: string) => new Date(iso)
+const clock = (iso: string) => new Date(iso)
 
 const activity = (overrides: Partial<Activity> = {}): Activity => ({
   commits: 5,
   sample: [
-    { at: at('2026-03-02T01:30:00'), repo: 'octo/site' },
-    { at: at('2026-03-03T10:00:00'), repo: 'octo/site' },
-    { at: at('2026-03-04T10:00:00'), repo: 'octo/site' },
-    { at: at('2026-03-04T11:00:00'), repo: 'octo/cli' },
-    { at: at('2026-03-04T12:00:00'), repo: 'octo/site' },
+    { wallClock: clock('2026-03-02T01:30:00'), repo: 'octo/site' },
+    { wallClock: clock('2026-03-03T10:00:00'), repo: 'octo/site' },
+    { wallClock: clock('2026-03-04T10:00:00'), repo: 'octo/site' },
+    { wallClock: clock('2026-03-04T11:00:00'), repo: 'octo/cli' },
+    { wallClock: clock('2026-03-04T12:00:00'), repo: 'octo/site' },
   ],
   pulls: 7,
   issues: 2,
