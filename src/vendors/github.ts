@@ -142,9 +142,10 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     if (!isRecord(users) || !Array.isArray(users.items)) throw unreadable()
     const user: unknown = users.items[0]
     if (user === undefined) throw noSuchUser
-    const login = parseHandle(isRecord(user) && typeof user.login === 'string' ? user.login : '')
+    if (!isRecord(user)) throw unreadable()
+    const login = parseHandle(typeof user.login === 'string' ? user.login : '')
     if (!login || login.toLowerCase() !== handle.toLowerCase()) throw unreadable()
-    if (isRecord(user) && user.type === 'Organization')
+    if (user.type === 'Organization')
       throw new Error(`${login} is an organization. Type a person's GitHub handle.`)
     return login
   }
