@@ -22,7 +22,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 | Tests | All pass | `pnpm test` | every commit |
 | Build | Succeeds | `pnpm build` | every commit |
 | Accessibility | Zero axe violations, all rules on, on the page before and after a drop (studio open, an error callout shown). jsdom has no layout, so contrast is also checked in a real browser: every text pair AA in light and dark | `axe-core` in `src/ui/App.test.tsx` (`pnpm test`); contrast by hand/script in Chrome | every commit; contrast on UI changes |
-| Accessibility (pages) | Zero axe violations, all rules on, on the FAQ page and on the privacy page with page counting on (switch on and off) and off. Contrast as above | `axe-core` in `src/ui/FaqPage.test.tsx` and `src/ui/PrivacyPage.test.tsx` (`pnpm test`); contrast in Chrome | every commit; contrast on UI changes |
+| Accessibility (pages) | Zero axe violations, all rules on, on the FAQ page (page counting on and off) and on the privacy page with page counting on (box ticked and unticked) and off. The index page's check renders it inside `Layout`, as shipped. Contrast as above | `axe-core` in `src/ui/FaqPage.test.tsx` and `src/ui/PrivacyPage.test.tsx` (`pnpm test`); contrast in Chrome | every commit; contrast on UI changes |
 | Architecture | `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**` (the vendor list is passed in). `src/video/**` imports nothing from `src/ui/**`. `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
 | Trust boundary | Data parsed from user files is shape-checked or guarded before use; no `!` or `as T` on it without a guard | review | review |
 
@@ -32,10 +32,10 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 | Metric | Today (after job 003, index page; before job 003 in brackets) | Direction |
 |---|---|---|
-| JS bundle, gzip | 147.2 kB across the index page's bundled chunks; FAQ and privacy pages 79.1 kB and 79.2 kB. Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule (145.9 kB) | must not grow by more than 2 kB without a reason in the PR |
-| CSS bundle, gzip | 4.1 kB (3.9 kB) | report in the PR when it changes |
+| JS bundle, gzip | 147.1 kB across the index page's bundled chunks; FAQ and privacy pages 71.0 kB and 71.1 kB. Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule (145.9 kB) | must not grow by more than 2 kB without a reason in the PR |
+| CSS bundle, gzip | 4.2 kB (3.9 kB) | report in the PR when it changes |
 | Display font | one self-hosted variable family, latin subset 29.7 kB woff2, `font-display: swap` | no remote fonts (CSP); a second family needs a reason in the PR |
-| Test count | 62 (37) | must not fall |
+| Test count | 68 (37) | must not fall |
 
 ## Not enforced (and why)
 
