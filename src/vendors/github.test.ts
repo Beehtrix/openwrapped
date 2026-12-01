@@ -400,12 +400,12 @@ test('a request GitHub never answers gives up after 15 seconds and says GitHub c
     .spyOn(AbortSignal, 'timeout')
     .mockReturnValue(AbortSignal.abort(new DOMException('timed out', 'TimeoutError')))
   try {
-    const get = (_: string, init: RequestInit) =>
+    const hangsUntilAborted = (_: string, init: RequestInit) =>
       new Promise<Response>((_, reject) => {
         if (init.signal?.aborted) reject(init.signal.reason)
         init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
       })
-    await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    await expect(fetchGithub(handle('octocat'), 2026, hangsUntilAborted)).rejects.toThrow(
       "Couldn't reach GitHub.",
     )
     expect(timeout).toHaveBeenCalledWith(15_000)
