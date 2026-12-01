@@ -10,7 +10,6 @@ Sam,2026-03-03 21:00:00,00:01:00,,Trailer Thing,TRAILER,iPhone,00:01:00,00:01:00
 Sam,2025-12-31 21:00:00,02:00:00,,Old Show: Season 1: Pilot,,iPhone,02:00:00,02:00:00,US (United States)
 `
 
-// Not exhaustive on purpose: a new slide kind should only break the page and video renderers, not every test.
 export function headline(slides: Slide[], title: string) {
   const slide = slides.find((s) => s.title === title)
   if (slide?.kind === 'stat') return formatStat(slide)
