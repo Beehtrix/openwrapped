@@ -16,7 +16,6 @@ const sample: Slide[] = [
   },
 ]
 
-// The cards are hidden from assistive tech so they never read as someone's real wrap; the caption says what they are.
 export function SampleStack() {
   return (
     <figure className="sample">

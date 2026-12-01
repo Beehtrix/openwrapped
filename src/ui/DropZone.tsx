@@ -6,7 +6,6 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
     if (files?.length) onFiles([...files])
   }
   return (
-    // Children ignore pointer events (CSS), so dragleave fires only when the pointer leaves the whole zone.
     <label
       className="drop"
       data-state={busy ? 'reading' : over ? 'over' : 'idle'}

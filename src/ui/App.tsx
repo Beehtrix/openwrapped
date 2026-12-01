@@ -12,7 +12,6 @@ const year = 2026
 export default function App() {
   const { wraps, error, busy, addFiles } = useWraps(vendors, year)
   const results = useRef<HTMLDivElement>(null)
-  // Results land below the fold on most screens; bring them into view after each load. jsdom has no scrollIntoView.
   useEffect(() => {
     if (wraps.length) results.current?.scrollIntoView?.({ block: 'start' })
   }, [wraps])

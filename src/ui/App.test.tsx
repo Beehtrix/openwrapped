@@ -89,7 +89,6 @@ test('a corrupt ZIP says the file could not be read', async () => {
   expect((await screen.findByRole('alert')).textContent).toMatch(/^Couldn't read that file: /)
 })
 
-// jsdom has no layout, so color contrast is checked in a real browser instead (see build notes).
 const violations = async () =>
   (await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 
