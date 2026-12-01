@@ -50,6 +50,16 @@ test('dropping files onto the drop zone reads them like picking them', async () 
   expect(await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
+test('dragging files over the drop zone shows it is ready to take them', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone, { dataTransfer: { types: ['Files'] } })
+  expect(within(dropZone).getByText(/let go/i)).toBeTruthy()
+  fireEvent.dragLeave(dropZone)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+  expect(screen.getByLabelText(/drop export zips/i)).toBeTruthy()
+})
+
 test('a file with no supported export says so', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File(['hello'], 'notes.txt')] } })

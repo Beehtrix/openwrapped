@@ -2,7 +2,7 @@ import type { Vendor } from '../domain'
 
 export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
   return (
-    <section>
+    <section id="how">
       <h2>How to get your exports</h2>
       <dl>
         {vendors.map((v) => (
