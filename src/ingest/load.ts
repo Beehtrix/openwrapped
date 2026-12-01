@@ -1,11 +1,10 @@
 import { strFromU8, unzipSync } from 'fflate'
-import type { Vendor } from './lib'
-import { vendors } from './vendors'
+import type { Vendor } from '../domain'
 
 export type Loaded = { vendor: Vendor; files: Record<string, string> }
 
 /** Reads dropped ZIPs or loose files and groups the files each vendor needs. Nothing leaves the browser. */
-export async function load(dropped: File[]): Promise<Loaded[]> {
+export async function load(dropped: File[], vendors: Vendor[]): Promise<Loaded[]> {
   const wanted = (path: string) => vendors.some((v) => v.files.test(path))
   const entries: Record<string, Uint8Array> = {}
   for (const file of dropped) {

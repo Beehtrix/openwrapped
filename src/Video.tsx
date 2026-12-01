@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Slide } from './lib'
+import type { Slide } from './domain'
 import { exportMp4, formats, playAudio } from './video/export'
 import { buildScenes, drawFrame, totalDuration } from './video/scenes'
 import { templates } from './video/templates'

@@ -1,4 +1,6 @@
-import { csv, lateNight, list, num, top, type Vendor } from '../lib'
+import type { Vendor } from '../domain'
+import { csv, num } from '../ingest/csv'
+import { lateNight, list, top } from '../ingest/stats'
 
 // Uber writes times like "2026-03-01 02:10:00 +0000 UTC", which Date can't parse as-is.
 const parseTime = (s = '') => {
@@ -14,7 +16,7 @@ export const uber: Vendor = {
     const all = Object.values(files)
       .flatMap(csv)
       .filter((r) => r['Trip or Order Status'] === 'COMPLETED')
-      .map((r) => Object.assign(r, { at: parseTime(r['Begin Trip Time'] || r['Request Time']) }))
+      .map((r) => Object.assign({}, r, { at: parseTime(r['Begin Trip Time'] || r['Request Time']) }))
       .filter((r) => r.at.getFullYear() === year)
     // Uber Eats orders appear in the same file with an Eats product type.
     const isEats = (r: (typeof all)[number]) => /eats/i.test(r['Product Type'] ?? '')

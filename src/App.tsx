@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { load, type Loaded } from './load'
+import { load, type Loaded } from './ingest/load'
 import { vendors } from './vendors'
 import { Video } from './Video'
 
@@ -16,7 +16,7 @@ export default function App() {
     setBusy(true)
     setError('')
     try {
-      const found = await load([...files])
+      const found = await load([...files], vendors)
       if (!found.length) setError("Didn't find a supported export in that file. Check the export steps below.")
       setLoaded(found)
     } catch (e) {

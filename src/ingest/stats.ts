@@ -1,20 +1,3 @@
-import Papa from 'papaparse'
-
-export type Slide = { title: string; value: string; detail?: string }
-
-export type Vendor = {
-  name: string
-  /** Paths inside the export this vendor reads. Also how a dropped export is recognized. */
-  files: RegExp
-  how: string
-  wrap: (files: Record<string, string>, year: number) => Slide[]
-}
-
-export const csv = (text: string) =>
-  Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true }).data
-
-export const num = (s?: string) => parseFloat((s ?? '').replace(/[^\d.-]/g, '')) || 0
-
 export function top(items: string[], n = 5): [string, number][] {
   const counts = new Map<string, number>()
   for (const i of items) counts.set(i, (counts.get(i) ?? 0) + 1)

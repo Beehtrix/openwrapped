@@ -1,11 +1,12 @@
 // Fixtures are synthetic, written from memory of each export format. Replace with real anonymized samples.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
-import type { Slide } from '../lib'
-import { load } from '../load'
+import type { Slide } from '../domain'
+import { load } from '../ingest/load'
 import { netflixCsv } from './fixtures'
 import { amazon } from './amazon'
 import { netflix } from './netflix'
+import { vendors } from '.'
 import { youtube } from './youtube'
 
 const get = (slides: Slide[], title: string) => slides.find((s) => s.title === title)?.value
@@ -35,6 +36,10 @@ test('youtube', () => {
   expect(get(s, 'Busiest month')).toBe('June')
 })
 
+test('youtube rejects a history file that is not a list', () => {
+  expect(() => youtube.wrap({ 'watch-history.json': '{"oops": true}' }, 2026)).toThrow(/watch-history\.json/)
+})
+
 test('amazon', () => {
   const orders = `Order ID,Order Date,Currency,Total Owed,Quantity,Order Status,Product Name
 111,2026-02-01T10:00:00Z,USD,10.50,2,Closed,"Coffee, Whole Bean"
@@ -55,10 +60,15 @@ test('load picks vendor files out of a zip and accepts loose files', async () =>
     'netflix-report/CONTENT_INTERACTION/ViewingActivity.csv': strToU8(netflixCsv),
     'netflix-report/README.txt': strToU8('ignore me'),
   })
-  const loaded = await load([new File([zip], 'netflix.zip'), new File(['[]'], 'watch-history.json')])
+  const loaded = await load([new File([zip], 'netflix.zip'), new File(['[]'], 'watch-history.json')], vendors)
   expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([
     ['Netflix', ['netflix-report/CONTENT_INTERACTION/ViewingActivity.csv']],
     ['YouTube', ['watch-history.json']],
   ])
-  expect(await load([new File(['x'], 'random.txt')])).toEqual([])
+  expect(await load([new File(['x'], 'random.txt')], vendors)).toEqual([])
+})
+
+test('load only matches the vendors it is given', async () => {
+  const loaded = await load([new File([netflixCsv], 'ViewingActivity.csv'), new File(['[]'], 'watch-history.json')], [youtube])
+  expect(loaded.map((l) => l.vendor.name)).toEqual(['YouTube'])
 })

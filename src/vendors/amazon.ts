@@ -1,4 +1,6 @@
-import { busiestMonth, csv, list, num, top, type Vendor } from '../lib'
+import type { Vendor } from '../domain'
+import { csv, num } from '../ingest/csv'
+import { busiestMonth, list, top } from '../ingest/stats'
 
 export const amazon: Vendor = {
   name: 'Amazon',
@@ -8,7 +10,7 @@ export const amazon: Vendor = {
     const rows = Object.values(files)
       .flatMap(csv)
       .filter((r) => !/cancel/i.test(r['Order Status'] ?? ''))
-      .map((r) => Object.assign(r, { at: new Date(r['Order Date'] ?? '') }))
+      .map((r) => Object.assign({}, r, { at: new Date(r['Order Date'] ?? '') }))
       .filter((r) => r.at.getFullYear() === year)
     if (!rows.length) return []
 

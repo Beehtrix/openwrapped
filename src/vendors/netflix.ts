@@ -1,4 +1,6 @@
-import { csv, lateNight, list, top, type Vendor } from '../lib'
+import type { Vendor } from '../domain'
+import { csv } from '../ingest/csv'
+import { lateNight, list, top } from '../ingest/stats'
 
 const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(part), 0)
 
@@ -10,7 +12,7 @@ export const netflix: Vendor = {
     const rows = Object.values(files)
       .flatMap(csv)
       .filter((r) => !r['Supplemental Video Type']) // trailers, previews, recaps
-      .map((r) => Object.assign(r, { at: new Date((r['Start Time'] ?? '').replace(' ', 'T') + 'Z') })) // Netflix times are UTC
+      .map((r) => Object.assign({}, r, { at: new Date((r['Start Time'] ?? '').replace(' ', 'T') + 'Z') })) // Netflix times are UTC
       .filter((r) => r.at.getFullYear() === year)
     if (!rows.length) return []
 

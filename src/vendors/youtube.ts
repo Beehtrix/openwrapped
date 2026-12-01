@@ -1,6 +1,14 @@
-import { busiestMonth, lateNight, list, top, type Vendor } from '../lib'
+import type { Vendor } from '../domain'
+import { busiestMonth, lateNight, list, top } from '../ingest/stats'
 
 type Watch = { title: string; time: string; subtitles?: { name: string }[]; details?: { name: string }[] }
+
+function parseWatches(path: string, text: string): Watch[] {
+  const data: unknown = JSON.parse(text)
+  if (!Array.isArray(data)) throw new Error(`${path} isn't a list of watched videos. In Takeout, set the history format to JSON.`)
+  // shortcut: checks the list, not each entry; a malformed entry fails later with a less specific error. Add per-entry checks if real exports vary.
+  return data as Watch[]
+}
 
 export const youtube: Vendor = {
   name: 'YouTube',
@@ -8,8 +16,8 @@ export const youtube: Vendor = {
   files: /watch-history\.json$/,
   how: 'takeout.google.com → deselect all → YouTube → "Multiple formats": set history to JSON → only include "history".',
   wrap(files, year) {
-    const watches = Object.values(files)
-      .flatMap((t) => JSON.parse(t) as Watch[])
+    const watches = Object.entries(files)
+      .flatMap(([path, text]) => parseWatches(path, text))
       .filter((w) => !w.details?.some((d) => d.name === 'From Google Ads'))
       .map((w) => ({ ...w, at: new Date(w.time) }))
       .filter((w) => w.at.getFullYear() === year)

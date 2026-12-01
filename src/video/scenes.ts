@@ -1,4 +1,4 @@
-import type { Slide } from '../lib'
+import type { Slide } from '../domain'
 import type { Template } from './templates'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
