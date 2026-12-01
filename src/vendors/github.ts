@@ -156,7 +156,6 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
       ),
     )
 
-  // Page 1 gives the total, so the pages it needs go out together instead of one after another.
   async function commits() {
     const first = await searchCommits(1)
     const pages =
@@ -166,7 +165,6 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     )
     const sample = [...first.commits]
     for (const page of later) {
-      // A rate limit part way keeps the newest commits already here; the slides say they are a sample.
       if (page.status === 'rejected' && page.reason instanceof RateLimited) break
       if (page.status === 'rejected') throw page.reason
       sample.push(...page.value.commits)

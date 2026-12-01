@@ -400,7 +400,6 @@ test('a request GitHub never answers gives up after 15 seconds and says GitHub c
     .spyOn(AbortSignal, 'timeout')
     .mockReturnValue(AbortSignal.abort(new DOMException('timed out', 'TimeoutError')))
   try {
-    // Answers only by rejecting when its signal aborts, as fetch does.
     const get = (_: string, init: RequestInit) =>
       new Promise<Response>((_, reject) => {
         if (init.signal?.aborted) reject(init.signal.reason)

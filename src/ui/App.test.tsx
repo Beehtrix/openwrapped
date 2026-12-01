@@ -32,7 +32,6 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = function (this: Element) {
     scrolledTo.push(this)
   }
-  // A test that forgets to stub GitHub fails here instead of reaching api.github.com.
   vi.stubGlobal('fetch', () => Promise.reject(new Error('unexpected network call')))
 })
 afterEach(() => {
@@ -792,7 +791,6 @@ test('a lookup sends the handle only to GitHub and leaves the page address alone
   await sectionNamed('GitHub 2026')
   expect([localStorage.length, sessionStorage.length]).toEqual(stored)
   expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
-  // Umami reads only the page's address and title, so neither may carry the handle.
   expect(location.href).toBe(address)
   expect(document.title).toBe(title)
 })

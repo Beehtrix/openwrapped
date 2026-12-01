@@ -14,16 +14,13 @@ export function HandleForm({
   onHandle,
 }: {
   busy: boolean
-  /** The last lookup's failure, shown in this form's message line. */
   error: string
   onHandle: (handle: Handle) => void
 }) {
-  // Which message the line shows; typing while idle clears it until the next submit.
   const [shown, setShown] = useState<keyof typeof problems | 'lookup'>()
   const message = shown === 'lookup' ? error : shown && problems[shown]
   const id = useId()
   const messageLine = useRef<HTMLParagraphElement>(null)
-  // At 1280x800 the form ends at the fold, so a message under it would arrive out of sight.
   useEffect(() => {
     if (message) messageLine.current?.scrollIntoView({ block: 'nearest' })
   }, [message])
@@ -62,12 +59,10 @@ export function HandleForm({
           className="button primary handle-button"
           aria-disabled={busy || undefined}
         >
-          {/* Both labels share one grid cell, so the button is always as wide as the longer one. */}
           <span aria-hidden={busy || undefined}>Look up</span>
           <span aria-hidden={!busy || undefined}>Looking…</span>
         </button>
       </div>
-      {/* Always rendered with one line's height, so a late lookup error moves nothing below it. */}
       <div className="handle-message">
         {message && (
           <p id={`${id}-error`} ref={messageLine} role="alert" className="handle-error">
