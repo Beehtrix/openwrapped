@@ -1,9 +1,9 @@
 import type { Slide } from '../domain'
 import { SlideView } from './SlideView'
 
+// The middle slide is the front card; the back cards only show a slice, so they carry a title and a short number.
 const sample: Slide[] = [
-  { kind: 'stat', title: 'Rides taken', value: 86, detail: '$1,204 on rides' },
-  { kind: 'stat', title: 'Hours watched', value: 412, detail: '318 viewing sessions' },
+  { kind: 'stat', title: 'Rides taken', value: 86 },
   {
     kind: 'ranking',
     title: 'Top restaurants',
@@ -14,6 +14,7 @@ const sample: Slide[] = [
     ],
     unit: 'orders',
   },
+  { kind: 'stat', title: 'Late-night sessions', value: 23 },
 ]
 
 export function SampleStack() {

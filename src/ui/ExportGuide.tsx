@@ -23,7 +23,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         {vendors.map((v) => (
           <li key={v.name}>
             <h3>{v.name}</h3>
-            <p>{v.how}</p>
+            <p>{v.how.split('/').flatMap((part, i) => (i ? ['/', <wbr key={i} />, part] : [part]))}</p>
           </li>
         ))}
       </ul>

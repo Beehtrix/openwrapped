@@ -3,6 +3,7 @@
   --bg: #f7f5f0;
   --surface: #ebe8e1;
   --raised: #ffffff;
+  --line: #7d776c;
   --ink: #161412;
   --muted: #5c574f;
   --error-bg: #ffe1d8;
@@ -44,6 +45,7 @@
     --bg: #141312;
     --surface: #211f1c;
     --raised: #2a2724;
+    --line: #857f74;
     --ink: #f5f2ec;
     --muted: #a8a298;
     --error-bg: #3a1a12;
@@ -115,11 +117,11 @@ main {
 }
 .wordmark { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
 
-:is(.chips li, .slides > *, .fan > *, .vendors li):nth-child(5n + 1) { --card: var(--c1); --card-ink: var(--c1-ink); }
-:is(.chips li, .slides > *, .fan > *, .vendors li):nth-child(5n + 2) { --card: var(--c2); --card-ink: var(--c2-ink); }
-:is(.chips li, .slides > *, .fan > *, .vendors li):nth-child(5n + 3) { --card: var(--c3); --card-ink: var(--c3-ink); }
-:is(.chips li, .slides > *, .fan > *, .vendors li):nth-child(5n + 4) { --card: var(--c4); --card-ink: var(--c4-ink); }
-:is(.chips li, .slides > *, .fan > *, .vendors li):nth-child(5n + 5) { --card: var(--c5); --card-ink: var(--c5-ink); }
+:is(.slides > *, .fan > *):nth-child(5n + 1) { --card: var(--c1); --card-ink: var(--c1-ink); }
+:is(.slides > *, .fan > *):nth-child(5n + 2) { --card: var(--c2); --card-ink: var(--c2-ink); }
+:is(.slides > *, .fan > *):nth-child(5n + 3) { --card: var(--c3); --card-ink: var(--c3-ink); }
+:is(.slides > *, .fan > *):nth-child(5n + 4) { --card: var(--c4); --card-ink: var(--c4-ink); }
+:is(.slides > *, .fan > *):nth-child(5n + 5) { --card: var(--c5); --card-ink: var(--c5-ink); }
 
 .hero { display: grid; gap: var(--s5); padding-block: var(--s4) var(--s6); }
 @media (min-width: 960px) {
@@ -179,24 +181,24 @@ main {
 .chips li {
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
-  background: var(--card);
-  color: var(--card-ink);
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 700;
 }
 
 .sample { margin: 0; }
 .sample figcaption { margin-top: var(--s2); color: var(--muted); font-size: 0.9375rem; text-align: center; }
-.fan { position: relative; height: clamp(250px, 64vw, 400px); }
+.fan { position: relative; height: clamp(250px, 64vw, 400px); container-type: inline-size; }
 .fan .slide {
   position: absolute;
   top: 8%;
   left: 50%;
   display: flex;
   flex-direction: column;
-  width: clamp(140px, 38vw, 230px);
+  width: min(46%, 230px);
   aspect-ratio: 4 / 5;
   padding: 1.1em;
-  font-size: clamp(0.75rem, 2.6vw, 1rem);
+  font-size: clamp(0.625rem, 3.6cqi, 1rem);
   box-shadow: var(--shadow);
   transition: translate 350ms var(--ease-back), rotate 350ms var(--ease-back);
   animation: deal 650ms var(--ease-back) both;
@@ -204,12 +206,14 @@ main {
 .fan .slide h3 { font-size: 0.9em; }
 .fan .slide .value { font-size: 2.6em; line-height: 1; }
 .fan .slide .detail { margin-top: auto; font-size: 0.85em; }
-.fan .slide:nth-child(1) { translate: -94% 6%; rotate: -10deg; animation-delay: 80ms; }
+.fan .slide .value[data-short] { font-size: 3.5em; }
+.fan .slide:nth-child(1) { translate: -100% 6%; rotate: -10deg; animation-delay: 80ms; }
 .fan .slide:nth-child(2) { translate: -50% -2%; rotate: 2deg; z-index: 1; animation-delay: 160ms; }
-.fan .slide:nth-child(3) { translate: -8% 8%; rotate: 11deg; animation-delay: 240ms; }
-.fan:hover .slide:nth-child(1) { translate: -106% 2%; rotate: -15deg; }
+.fan .slide:nth-child(3) { translate: 0% 8%; rotate: 11deg; animation-delay: 240ms; align-items: flex-end; text-align: right; }
+.fan .slide:not(:nth-child(2)) > * { max-width: 48%; }
+.fan:hover .slide:nth-child(1) { translate: -110% 2%; rotate: -15deg; }
 .fan:hover .slide:nth-child(2) { translate: -50% -8%; rotate: 0deg; }
-.fan:hover .slide:nth-child(3) { translate: 2% 4%; rotate: 16deg; }
+.fan:hover .slide:nth-child(3) { translate: 10% 4%; rotate: 16deg; }
 @keyframes deal { from { opacity: 0; translate: -50% 40%; rotate: 0deg; } }
 
 
@@ -245,6 +249,7 @@ main {
   hyphens: auto;
   text-wrap: balance;
 }
+.slide .value[data-short] { font-size: clamp(3.5rem, 2.5rem + 4vw, 5.5rem); }
 .slide .detail { margin: auto 0 0; padding-top: var(--s1); white-space: pre-line; font-size: 0.9375rem; font-weight: 500; }
 
 .slides .slide {
@@ -309,8 +314,7 @@ main {
   list-style: none;
 }
 .vendors li { display: grid; gap: var(--s2); align-content: start; padding: var(--s3); border-radius: var(--radius-l); background: var(--surface); }
-.vendors h3 { justify-self: start; padding: 0.3rem 0.9rem; border-radius: 999px; background: var(--card); color: var(--card-ink); font-size: 1.25rem; }
-.vendors p { overflow-wrap: anywhere; }
+.vendors h3 { justify-self: start; padding: 0.3rem 0.9rem; border-radius: 999px; background: var(--raised); color: var(--ink); font-size: 1.25rem; }
 
 .site-footer { margin-top: var(--s6); background: var(--ink); color: var(--bg); }
 .site-footer > div { max-width: 1200px; margin: 0 auto; padding: var(--s5) clamp(16px, 5vw, 64px) var(--s4); }
@@ -323,6 +327,10 @@ main {
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.03em;
+}
+@media (prefers-color-scheme: dark) {
+  .site-footer { background: var(--surface); color: var(--ink); }
+  .site-footer .footer-mark { color: var(--c2); }
 }
 
 details { margin-top: var(--s3); }
@@ -369,7 +377,7 @@ summary:hover { transform: translateY(-2px); }
 .field select {
   width: 100%;
   padding: 0.65rem 2.5rem 0.65rem 0.9rem;
-  border: 0;
+  border: 2px solid var(--line);
   border-radius: var(--radius-s);
   background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a8478' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 12px;
   color: var(--ink);
@@ -385,7 +393,7 @@ summary:hover { transform: translateY(-2px); }
 .button {
   display: inline-block;
   padding: 0.7rem 1.3rem;
-  border: 0;
+  border: 2px solid transparent;
   border-radius: 999px;
   font: inherit;
   font-weight: 700;
@@ -393,7 +401,7 @@ summary:hover { transform: translateY(-2px); }
   transition: transform 200ms var(--ease-back);
 }
 .button.primary { background: var(--ink); color: var(--bg); }
-.button.secondary { background: var(--raised); color: var(--ink); }
+.button.secondary { background: var(--raised); color: var(--ink); border-color: var(--line); }
 .button:hover:not(:disabled), .field.file:hover .button { transform: translateY(-2px); }
 .button:active:not(:disabled) { transform: scale(0.97); }
 .button:disabled, .field.file:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
