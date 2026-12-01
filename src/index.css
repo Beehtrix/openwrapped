@@ -299,7 +299,7 @@ main {
   cursor: progress;
   animation: pulse 1s ease-in-out infinite alternate;
 }
-.handle-message {
+.handle-message-slot {
   min-height: calc(0.9375rem * 1.5);
 }
 .handle-error {

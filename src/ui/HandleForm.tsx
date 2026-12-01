@@ -63,7 +63,7 @@ export function HandleForm({
           <span aria-hidden={!busy || undefined}>Looking…</span>
         </button>
       </div>
-      <div className="handle-message">
+      <div className="handle-message-slot">
         {message && (
           <p id={`${id}-error`} ref={messageLine} role="alert" className="handle-error">
             {message}
