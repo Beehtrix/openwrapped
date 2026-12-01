@@ -40,10 +40,17 @@ test('the FAQ points to the export steps and to the privacy page', () => {
   expect(within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href')).toBe(`${import.meta.env.BASE_URL}privacy.html`)
 })
 
-test('the FAQ page has no axe violations', async () => {
+test('the FAQ page has no axe violations, with page counting on and off', async () => {
+  const violations = async () => (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<Layout><FaqPage /></Layout>)
-  const { violations } = await axe.run(document.body)
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  expect(screen.getByText(/umami cloud/i)).toBeTruthy()
+  expect(await violations()).toEqual([])
+
+  cleanup()
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  render(<Layout><FaqPage /></Layout>)
+  expect(await violations()).toEqual([])
 })
 
 test('the analytics answer names Umami only when page counting is on', () => {

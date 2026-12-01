@@ -186,7 +186,7 @@ const violations = async () =>
   (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 
 test('the page has no axe violations before and after a drop', async () => {
-  render(<App />)
+  render(<Layout><App /></Layout>)
   expect(await violations()).toEqual([])
 
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {

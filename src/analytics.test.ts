@@ -67,8 +67,12 @@ test('storage that throws reads as not opted out and reports the failed save', (
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('blocked', 'SecurityError')
   })
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
   expect(optedOut()).toBe(false)
   expect(trySaveOptOut(true)).toBe(false)
+  expect(trySaveOptOut(false)).toBe(false)
 })
 
 test('a saved opt-out reports success', () => {
