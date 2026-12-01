@@ -1,4 +1,4 @@
-import type { Slide } from '../domain'
+import type { ByKind, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
 import type { Template } from './templates'
@@ -9,16 +9,14 @@ export type Render = (ctx: Ctx, t: number) => void
 
 type Frame = { tpl: Template; w: number; h: number; unit: number; maxW: number; sceneTime: number; fadeOut: number }
 
-type SceneOf = { [K in Slide['kind']]: Extract<Scene, { kind: K }> }
-type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: SceneOf[K], frame: Frame) => void }
+type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void }
 
 const sceneRenderers: SceneRenderers = {
   stat: (ctx, s, frame) => drawHeadline(ctx, frame, formatStat(s), s.detail ? [s.detail] : [], (p) => formatStat(s, p)),
   ranking: (ctx, s, frame) => drawHeadline(ctx, frame, topLabel(s), rankingLines(s)),
 }
 
-// Taking the kind separately lets TypeScript match each scene to its own renderer without a cast.
-const renderScene = <K extends Slide['kind']>(kind: K, ctx: Ctx, scene: SceneOf[K], frame: Frame) =>
+const renderScene = <K extends Slide['kind']>(kind: K, ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) =>
   sceneRenderers[kind](ctx, scene, frame)
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))

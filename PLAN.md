@@ -24,7 +24,7 @@ src/
   errorMessage.ts  the message of anything thrown, shared by ui/ and video/
   ingest/          load(dropped, vendors) unzips only matching files; csv, num; top, ranking, lateNight, busiestMonth
   vendors/         one parser per vendor; index.ts is the registry
-  video/           timeline, render (canvas renderer per slide kind), templates, formats, audio, encode, download,
+  video/           timeline, render (canvas renderer per slide kind), templates, formats, audio, encode,
                    VideoStudio with usePlayback, useSoundtrack, useExport
   ui/              App, useWraps, DropZone, WrapSection, SlideView (DOM view per slide kind), ExportGuide
 ```

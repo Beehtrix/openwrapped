@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
-import type { Slide } from '../domain'
+import type { ByKind, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 
-type SlideOf = { [K in Slide['kind']]: Extract<Slide, { kind: K }> }
-type SlideViews = { [K in Slide['kind']]: (slide: SlideOf[K]) => ReactNode }
+type SlideViews = { [K in Slide['kind']]: (slide: ByKind<Slide>[K]) => ReactNode }
 
 const slideViews: SlideViews = {
   stat: (s) => (
@@ -20,8 +19,7 @@ const slideViews: SlideViews = {
   ),
 }
 
-// Taking the kind separately lets TypeScript match each slide to its own view without a cast.
-const body = <K extends Slide['kind']>(kind: K, slide: SlideOf[K]) => slideViews[kind](slide)
+const body = <K extends Slide['kind']>(kind: K, slide: ByKind<Slide>[K]) => slideViews[kind](slide)
 
 export function SlideView({ slide }: { slide: Slide }) {
   return (
