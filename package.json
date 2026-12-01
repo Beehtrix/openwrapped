@@ -6,7 +6,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "TZ=UTC vitest run",
-    "lint": "biome check --error-on-warnings && (git grep --untracked -nE '@ts-(ignore|nocheck|expect-error)' -- '*.ts' '*.tsx' '*.mts' '*.cts'; test $? -eq 1)",
+    "lint": "biome check --error-on-warnings && (git grep --untracked -inE '@ts-(ignore|nocheck|expect-error)' -- '*.ts' '*.tsx' '*.mts' '*.cts'; test $? -eq 1)",
     "format": "biome check --write"
   },
   "license": "MIT",
