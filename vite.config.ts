@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
       },
     ],
     test: {
+      env: { TZ: 'UTC' },
       coverage: { provider: 'v8', reporter: ['text', 'lcov'], include: ['src/**'] },
     },
   }

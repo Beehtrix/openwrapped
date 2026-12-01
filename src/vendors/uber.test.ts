@@ -103,7 +103,8 @@ test('uber reads ride times as the local wall-clock time, west of UTC too', () =
     expect(headline(s, 'Rides taken')).toBe('1')
     expect(headline(s, 'Late-night rides')).toBe('1')
   } finally {
-    process.env.TZ = tz
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
   }
 })
 
@@ -200,4 +201,71 @@ test('the Uber export steps name the ZIP and both CSVs', () => {
   expect(uber.how).toMatch(/ZIP/)
   expect(uber.how).toContain('Rider/rider_lifetime_trips-0.csv')
   expect(uber.how).toContain('Eats/eats_order_details-0.csv')
+})
+
+const ride = (at: string) => ({
+  status: 'completed',
+  begintrip_timestamp_local: at,
+  currency_code: 'USD',
+})
+const fact = (s: Slide[], t: string) => s.find((slide) => slide.title === t)
+
+test('uber adds a busiest day and a streak of rides only once each reaches 3', () => {
+  const twos = ['2026-05-16 09:00:00', '2026-05-17 09:00:00', '2026-05-17 18:00:00']
+  const below = uber.wrap({ 'rider_lifetime_trips-0.csv': uberTrips(twos.map(ride)) }, 2026)
+  expect(fact(below, 'Busiest day')).toBeUndefined()
+  expect(fact(below, 'Longest streak')).toBeUndefined()
+
+  const threes = [...twos, '2026-05-17 23:30:00', '2026-05-18 08:00:00']
+  const s = uber.wrap({ 'rider_lifetime_trips-0.csv': uberTrips(threes.map(ride)) }, 2026)
+  expect(fact(s, 'Busiest day')).toMatchObject({
+    value: 'Sunday, May 17',
+    detail: '3 rides',
+    funFact: true,
+  })
+  expect(fact(s, 'Busiest day')).toHaveProperty(
+    'blocks',
+    [1, 0, 0, 0, 0, 1, 3].map((count, i) => ({
+      label: 'MTWTFSS'[i],
+      count,
+      ...(i === 6 && { highlight: true }),
+    })),
+  )
+  expect(fact(s, 'Longest streak')).toMatchObject({
+    value: '3 days',
+    detail: 'of rides in a row',
+    funFact: true,
+  })
+  expect(fact(s, 'Longest streak')).toHaveProperty(
+    'blocks',
+    [...'TFSSMTW'].map((label, i) => ({ label, count: i >= 2 && i <= 4 ? 1 : 0 })),
+  )
+  expect(fact(s, 'Late-night rides')).toMatchObject({ funFact: true })
+  expect(fact(s, 'Rides taken')).not.toHaveProperty('funFact')
+})
+
+test('uber adds a busiest day of Eats orders once it reaches 3', () => {
+  const order = (id: string, at: string) => ({
+    Request_Time_Local: at,
+    Order_Status: 'completed',
+    Order_Price: '10.00',
+    Currency: 'USD',
+    Order_UUID: id,
+  })
+  const orders = [order('a', '2026-02-10 12:00:00'), order('b', '2026-02-10 19:00:00')]
+  const eats = (rows: Record<string, string>[]) =>
+    uber.wrap({ 'eats_order_details-0.csv': uberEats(rows) }, 2026)
+  expect(fact(eats([...orders, order('b', '2026-02-10 19:00:00')]), 'Busiest day')).toBeUndefined()
+  expect(fact(eats([...orders, order('c', '2026-02-10 21:00:00')]), 'Busiest day')).toMatchObject({
+    value: 'Tuesday, February 10',
+    detail: '3 orders',
+  })
+})
+
+test('every Uber slide opens with a lead line', () => {
+  const s = uber.wrap(
+    { 'rider_lifetime_trips-0.csv': uberTripsCsv, 'eats_order_details-0.csv': uberEatsCsv },
+    2026,
+  )
+  expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
 })

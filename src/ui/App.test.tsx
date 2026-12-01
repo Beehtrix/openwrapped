@@ -2,10 +2,10 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { strToU8, zipSync } from 'fflate'
-import { afterEach, assert, beforeEach, expect, test } from 'vitest'
+import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
-import { netflixCsv, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
+import { netflixCsv, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
 import App from './App'
 import { Layout } from './Layout'
 
@@ -296,4 +296,211 @@ test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', a
   ])
   expect(screen.getAllByRole('heading', { level: 2, name: /2026/ })).toHaveLength(1)
   expect(await violations()).toEqual([])
+})
+
+test('rides and Eats can each have a busiest day, and both show', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  render(<App />)
+  const ride = {
+    status: 'completed',
+    begintrip_timestamp_local: '2026-06-01 12:00:00',
+    original_fare_local: '10.00',
+    currency_code: 'USD',
+  }
+  const order = (id: string) => ({
+    Request_Time_Local: '2026-06-02 19:00:00',
+    Order_Status: 'completed',
+    Order_Price: '20.00',
+    Currency: 'USD',
+    Order_UUID: id,
+  })
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: {
+      files: [
+        new File([uberTrips([ride, ride, ride])], 'rider_lifetime_trips-0.csv'),
+        new File([uberEats(['a', 'b', 'c'].map(order))], 'eats_order_details-0.csv'),
+      ],
+    },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })
+  const logged = errors.mock.calls.flat().join(' ')
+  errors.mockRestore()
+  expect(screen.getAllByRole('heading', { name: 'Busiest day' })).toHaveLength(2)
+  expect(logged).not.toMatch(/same key/)
+})
+
+test('the video studio offers a size but no template to pick', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  const details = document.querySelector('details')
+  assert(details)
+  details.open = true
+  expect(await screen.findByRole('combobox', { name: 'Size' })).toBeTruthy()
+  expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
+})
+
+test('export waits for the fonts that cover its text before it starts', async () => {
+  const { release: fontsLoaded, asked } = holdFonts()
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    const exportButton = await screen.findByRole('button', { name: 'Export MP4' })
+    const before = asked.length
+    fireEvent.click(exportButton)
+    asksForDrawnText(asked.slice(before))
+    expect(screen.getByRole('button', { name: 'Save image' })).toHaveProperty('disabled', true)
+    // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByRole('alert')).toBeNull()
+    fontsLoaded()
+    expect((await screen.findByRole('alert')).textContent).toMatch(/can't encode video/)
+  } finally {
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+test('Save image stays disabled until its own save finishes', async () => {
+  let fontsLoaded = () => {}
+  const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
+  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    const save = await screen.findByRole('button', { name: 'Save image' })
+    fireEvent.click(save)
+    expect(save).toHaveProperty('disabled', true)
+    fontsLoaded()
+    // jsdom can't draw, so the save ends in an error, and the button comes back.
+    await screen.findByRole('alert')
+    expect(save).toHaveProperty('disabled', false)
+  } finally {
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+/** The opacity from which text counts as drawn for a viewer. */
+const visibleAlpha = 0.85
+
+/** jsdom has no 2D canvas: stand in contexts that record the text drawn on each canvas. */
+function stubCanvas() {
+  const drawn = new Map<HTMLCanvasElement, string[]>()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    const texts = drawn.get(this) ?? []
+    drawn.set(this, texts)
+    let alpha = 1
+    const stub: Record<string, unknown> = {
+      fillText: (text: string) => alpha >= visibleAlpha && texts.push(text),
+      measureText: (text: string) => ({ width: text.length * 10 }),
+    }
+    return new Proxy(stub, {
+      get: (t, k: string) => t[k] ?? (() => {}),
+      set: (_, k: string, v: unknown) => {
+        if (k === 'globalAlpha') alpha = Number(v)
+        return true
+      },
+    }) as never
+  })
+  return drawn
+}
+
+function holdFonts() {
+  let release = () => {}
+  const pending = new Promise<void>((resolve) => (release = resolve))
+  const asked: string[] = []
+  const load = (_font: string, text = '') => {
+    asked.push(text)
+    return pending
+  }
+  Object.defineProperty(document, 'fonts', { value: { load }, configurable: true })
+  return { release, asked }
+}
+
+const accentedCsv = `${netflixCsv}Sam,2026-03-04 20:00:00,00:30:00,,Łódź Nights: Season 1: One,,iPhone,00:30:00,00:30:00,US (United States)\n`
+const asksForDrawnText = (asked: string[]) => {
+  expect(asked.length).toBeGreaterThanOrEqual(3)
+  for (const text of asked) expect(text).toContain('Ł')
+}
+
+test('the preview waits for the fonts that cover its text before it draws', async () => {
+  const drawn = stubCanvas()
+  const { release, asked } = holdFonts()
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('combobox', { name: 'Size' })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(drawn.size).toBe(0)
+    const notWarmUp = asked.filter((text) => text.trim())
+    asksForDrawnText(notWarmUp)
+    release()
+    await waitFor(() =>
+      expect([...drawn.values()][0]).toEqual(expect.arrayContaining(['Your 2026', 'Netflix'])),
+    )
+  } finally {
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+test('Save image waits for the fonts that cover its text, then downloads the share card as a PNG at the chosen size', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  const drawn = stubCanvas()
+  const saved: { name: string; canvas?: HTMLCanvasElement }[] = []
+  const encoded: HTMLCanvasElement[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+    this: HTMLCanvasElement,
+    done,
+  ) {
+    encoded.push(this)
+    done(new Blob(['png'], { type: 'image/png' }))
+  })
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ name: this.download, canvas: encoded.at(-1) })
+  })
+  URL.createObjectURL = () => 'blob:share'
+  URL.revokeObjectURL = () => {}
+  const { release, asked } = holdFonts()
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Size' }), {
+      target: { value: '1:1 (Feed)' },
+    })
+    const before = asked.length
+    fireEvent.click(screen.getByRole('button', { name: 'Save image' }))
+    asksForDrawnText(asked.slice(before))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(saved).toEqual([])
+    release()
+    await waitFor(() => expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped.png']))
+    const image = saved[0]?.canvas
+    assert(image)
+    expect([image.width, image.height]).toEqual([1080, 1080])
+    expect(drawn.get(image)).toEqual(expect.arrayContaining(['Netflix 2026', 'openwrapped.com']))
+  } finally {
+    vi.runOnlyPendingTimers()
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(document, 'fonts')
+    Reflect.deleteProperty(URL, 'createObjectURL')
+    Reflect.deleteProperty(URL, 'revokeObjectURL')
+  }
 })

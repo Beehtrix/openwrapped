@@ -1,18 +1,62 @@
 import { expect, test } from 'vitest'
 
+import type { Slide } from '../domain'
 import { buildScenes, sceneAt, totalDuration } from './timeline'
 
-test('scenes are laid end to end with intro and outro', () => {
-  const scenes = buildScenes('Uber', 2026, [{ kind: 'stat', title: 'Rides', value: 110 }])
-  expect(
-    scenes.map((s) => [s.title, s.kind === 'stat' ? s.value : s.kind, s.start, s.duration]),
-  ).toEqual([
-    ['Your 2026 on', 'Uber', 0, 2.5],
-    ['Rides', 110, 2.5, 3.5],
-    ['Get yours at', 'OpenWrapped', 6, 2.5],
+test('scenes are laid end to end, each lasting what its kind needs', () => {
+  const scenes = buildScenes('Uber', 2026, [
+    { kind: 'stat', title: 'Rides', value: 110 },
+    { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
   ])
-  expect(totalDuration(scenes)).toBe(8.5)
-  expect(sceneAt(scenes, 0)).toMatchObject({ title: 'Your 2026 on', value: 'Uber' })
-  expect(sceneAt(scenes, 2.5)).toMatchObject({ title: 'Rides', value: 110 })
-  expect(sceneAt(scenes, 99)).toMatchObject({ title: 'Get yours at', value: 'OpenWrapped' })
+  expect(scenes.map((s) => [s.kind, s.title, s.start, s.duration, s.leadIn])).toEqual([
+    ['intro', 'Your 2026', 0, 3.5, 0],
+    ['stat', 'Rides', 3.5, 3.5, 0],
+    ['ranking', 'Top cities', 7, 2.3, 0],
+    ['outro', 'Uber 2026', 9.3, 5, 0],
+  ])
+  expect(totalDuration(scenes)).toBeCloseTo(14.3)
+  expect(sceneAt(scenes, 0)).toMatchObject({ kind: 'intro', value: 'Uber' })
+  expect(sceneAt(scenes, 3.5)).toMatchObject({ title: 'Rides', value: 110 })
+  expect(sceneAt(scenes, 99)).toMatchObject({ kind: 'outro' })
+})
+
+test('a lead line adds a 1.5 s lead-in before the reveal', () => {
+  const items = ['A', 'B', 'C', 'D', 'E'].map((label) => ({ label, count: 1 }))
+  const scenes = buildScenes('Uber', 2026, [
+    { kind: 'stat', title: 'Rides', value: 110, lead: "Let's count your rides." },
+    { kind: 'stat', title: 'Busiest day', value: 'Sunday', funFact: true, lead: 'Which day?' },
+    { kind: 'ranking', title: 'Top cities', unit: 'rides', items, lead: 'Where to?' },
+  ])
+  expect(scenes.slice(1, -1).map((s) => [s.duration, s.leadIn])).toEqual([
+    [5, 1.5],
+    [5, 1.5],
+    [5, 1.5],
+  ])
+})
+
+const city = { kind: 'ranking', title: 'Top cities', unit: 'rides' } as const
+
+test('the outro carries the first numeric stat and the first ranking top 3', () => {
+  const slides: Slide[] = [
+    { kind: 'stat', title: 'Favorite device', value: 'Apple TV' },
+    { kind: 'stat', title: 'Rides taken', value: 86 },
+    { kind: 'stat', title: 'Miles traveled', value: 410 },
+    { ...city, items: ['A', 'B', 'C', 'D'].map((label, i) => ({ label, count: 9 - i })) },
+    { ...city, title: 'Top hours', items: [{ label: 'Z', count: 1 }] },
+  ]
+  expect(buildScenes('Uber', 2026, slides).at(-1)).toMatchObject({
+    stat: { title: 'Rides taken', value: 86 },
+    tops: ['A', 'B', 'C'],
+  })
+})
+
+test('the outro falls back to the first stat, and to no tops without a ranking', () => {
+  const outro = buildScenes('Netflix', 2026, [
+    { kind: 'stat', title: 'Favorite device', value: 'Apple TV' },
+  ]).at(-1)
+  expect(outro).toMatchObject({ stat: { title: 'Favorite device' }, tops: [] })
+  expect(buildScenes('Netflix', 2026, [{ ...city, items: [] }]).at(-1)).toMatchObject({
+    stat: undefined,
+    tops: [],
+  })
 })

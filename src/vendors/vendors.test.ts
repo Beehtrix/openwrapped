@@ -17,6 +17,22 @@ test('netflix', () => {
   expect(netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2020)).toEqual([])
 })
 
+test('every Netflix slide opens with a lead line', () => {
+  const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)
+  expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
+})
+
+test('netflix marks late-night as a fun fact and adds a streak of 3 viewing days', () => {
+  const facts = (csv: string) =>
+    netflix
+      .wrap({ 'ViewingActivity.csv': csv }, 2026)
+      .filter((s) => s.kind === 'stat' && s.funFact)
+      .map((s) => s.title)
+  expect(facts(netflixCsv)).toEqual(['Late-night sessions'])
+  const day4 = 'Sam,2026-03-03 20:00:00,00:30:00,,Dark: Season 1: Secrets,,iPhone,,,US'
+  expect(facts(`${netflixCsv}${day4}\n`)).toEqual(['Late-night sessions', 'Longest streak'])
+})
+
 test('load picks vendor files out of a zip and accepts loose files', async () => {
   const zip = zipSync({
     'netflix-report/CONTENT_INTERACTION/ViewingActivity.csv': strToU8(netflixCsv),

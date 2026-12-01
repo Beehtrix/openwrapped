@@ -7,12 +7,16 @@ export type StatSlide = {
   value: number | string
   format?: StatFormat
   detail?: string
+  lead?: string
+  blocks?: { label: string; count: number; highlight?: true }[]
+  funFact?: true
 }
 export type RankingSlide = {
   kind: 'ranking'
   title: string
   items: { label: string; count: number }[]
   unit: string
+  lead?: string
 }
 export type Slide = StatSlide | RankingSlide
 

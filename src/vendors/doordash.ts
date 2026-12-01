@@ -1,10 +1,12 @@
 import type { Vendor } from '../domain'
 import { csv, currencyCode, num } from '../ingest/csv'
-import { busiestMonth, ranking } from '../ingest/stats'
+import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
-// shortcut: CREATED_AT's format is unverified (only headers were checked); a zoneless "YYYY-MM-DD HH:MM:SS" is read as UTC, anything else is left to Date. Check against a real row.
+const toMilliseconds = (s: string) => s.replace(/(\.\d{3})\d+$/, '$1')
+
+// CREATED_AT is UTC with no zone and nine fraction digits, e.g. "2026-06-14 18:30:00.500000000" (format checked against a real export). Anything else is left to Date.
 const parseTime = (s = '') => {
-  const utc = new Date(`${s.replace(' ', 'T')}Z`)
+  const utc = new Date(`${toMilliseconds(s.replace(' ', 'T'))}Z`)
   return Number.isNaN(utc.getTime()) ? new Date(s) : utc
 }
 
@@ -25,6 +27,7 @@ export const doordash: Vendor = {
     const orders = new Map(rows.map((r) => [orderKey(r), r]))
     const items = rows.reduce((s, r) => s + (num(r.QUANTITY) || 1), 0)
     // UNIT_PRICE × QUANTITY rather than SUBTOTAL, which is right whether SUBTOTAL is per item or repeated per order.
+    // shortcut: UNIT_PRICE is read as a plain decimal like "10.00", a format never checked against a real export; check one before trusting the total.
     const spent = rows.reduce((s, r) => s + num(r.UNIT_PRICE) * (num(r.QUANTITY) || 1), 0)
     // shortcut: the export has no currency column, so totals are shown in USD; read the country from DELIVERY_ADDRESS if non-US users matter.
     const currency = currencyCode()
@@ -34,6 +37,7 @@ export const doordash: Vendor = {
         title: 'Orders placed',
         value: orders.size,
         detail: `${items.toLocaleString()} items`,
+        lead: "Let's count your orders.",
       },
       {
         kind: 'stat',
@@ -41,22 +45,38 @@ export const doordash: Vendor = {
         value: spent,
         format: { style: 'currency', currency },
         detail: 'Item prices, before fees, tax and tip',
+        lead: 'How much went on food?',
       },
-      ranking(
-        'Top restaurants',
-        [...orders.values()].flatMap((r) => r.STORE_NAME || []),
-        'orders',
-      ),
-      ranking(
-        'Most ordered',
-        rows.flatMap((r) => r.ITEM || []),
-        'times',
-      ),
+      ...[
+        {
+          ...ranking(
+            'Top restaurants',
+            [...orders.values()].flatMap((r) => r.STORE_NAME || []),
+            'orders',
+          ),
+          lead: 'Where did you order from most?',
+        },
+        {
+          ...ranking(
+            'Most ordered',
+            rows.flatMap((r) => r.ITEM || []),
+            'times',
+          ),
+          lead: 'And what did you order most?',
+        },
+      ].filter((r) => r.items.length),
       {
         kind: 'stat',
         title: 'Busiest month',
         value: busiestMonth([...orders.values()].map((r) => r.at)),
+        lead: 'When did you order the most?',
+        blocks: monthBlocks([...orders.values()].map((r) => r.at)),
+        funFact: true,
       },
+      ...funFacts(
+        [...orders.values()].map((r) => r.at),
+        'orders',
+      ),
     ]
   },
 }

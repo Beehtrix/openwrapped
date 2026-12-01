@@ -1,0 +1,14 @@
+// Biome's noRestrictedImports can't tell type-only imports apart, so this rule is a plugin.
+language js
+
+or {
+  `import $_ from $source`,
+  `import $source`,
+  `export { $_ } from $source`,
+  `export * from $source`,
+  `export * as $_ from $source`
+} as $statement where {
+  $source <: r"['\"](?:.*/)?video(?:/.*)?['\"]",
+  not $statement <: r"(?s)(?:import|export)\s+type\s.*",
+  register_diagnostic(span=$source, message="Load the video studio lazily (import()); static imports may be type-only.")
+}
