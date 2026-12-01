@@ -9,15 +9,15 @@ function OptOut() {
   const [out, setOut] = useState(optedOut)
   const [saved, setSaved] = useState(true)
   if (doNotTrack()) return <p>Your browser sends Do Not Track, so your visits are never counted. There is nothing to switch.</p>
-  const toggle = (count: boolean) => {
-    setSaved(trySaveOptOut(!count))
-    setOut(!count)
+  const optOut = (next: boolean) => {
+    setSaved(trySaveOptOut(next))
+    setOut(next)
   }
   return (
     <>
       <div className="choice">
         <label>
-          <input type="checkbox" checked={!out} onChange={(e) => toggle(e.target.checked)} />
+          <input type="checkbox" checked={!out} onChange={(e) => optOut(!e.target.checked)} />
           Count my visits
         </label>
       </div>
