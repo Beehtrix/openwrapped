@@ -13,7 +13,7 @@ function parseWatches(path: string, text: string): Watch[] {
 export const youtube: Vendor = {
   name: 'YouTube',
   // shortcut: Takeout folder names are localized but this file name isn't; matching by file name only.
-  files: /watch-history\.json$/,
+  filePattern: /watch-history\.json$/,
   how: 'takeout.google.com → deselect all → YouTube → "Multiple formats": set history to JSON → only include "history".',
   wrap(files, year) {
     const watches = Object.entries(files)

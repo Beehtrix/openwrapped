@@ -10,7 +10,7 @@ const parseTime = (s = '') => {
 
 export const uber: Vendor = {
   name: 'Uber',
-  files: /trips_data[^/]*\.csv$/,
+  filePattern: /trips_data[^/]*\.csv$/,
   how: 'Uber app → Account → Privacy → Download your data (or myprivacy.uber.com). Drop the ZIP, or just Rider/trips_data.csv.',
   wrap(files, year) {
     const all = Object.values(files)

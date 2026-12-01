@@ -4,7 +4,7 @@ import { busiestMonth, ranking } from '../ingest/stats'
 
 export const amazon: Vendor = {
   name: 'Amazon',
-  files: /Retail\.OrderHistory\.\d+\.csv$/,
+  filePattern: /Retail\.OrderHistory\.\d+\.csv$/,
   how: 'amazon.com/hz/privacy-central/data-requests → Request your data → "Your Orders". Drop the "Your Orders" ZIP.',
   wrap(files, year) {
     const rows = Object.values(files)

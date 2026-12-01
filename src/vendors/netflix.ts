@@ -6,7 +6,7 @@ const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(par
 
 export const netflix: Vendor = {
   name: 'Netflix',
-  files: /ViewingActivity\.csv$/,
+  filePattern: /ViewingActivity\.csv$/,
   how: 'Account → Security & privacy → Download your personal information. Drop the ZIP, or just CONTENT_INTERACTION/ViewingActivity.csv.',
   wrap(files, year) {
     const rows = Object.values(files)

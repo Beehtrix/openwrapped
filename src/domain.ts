@@ -7,7 +7,7 @@ export type ByKind<U extends { kind: string }> = { [K in U['kind']]: Extract<U, 
 
 export type Vendor = {
   name: string
-  files: RegExp
+  filePattern: RegExp
   how: string
   wrap: (files: Record<string, string>, year: number) => Slide[]
 }
