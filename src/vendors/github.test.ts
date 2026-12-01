@@ -346,6 +346,7 @@ test('a network failure says GitHub could not be reached', async () => {
 
 test.each([
   ['a user without a login', found({ id: 1 }), commitPage(0, [])],
+  ['a user that is not an object', found('octocat'), commitPage(0, [])],
   ['a user search without items', { total_count: 1 }, commitPage(0, [])],
   [
     'a user search that found someone else',
