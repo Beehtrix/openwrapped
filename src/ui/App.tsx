@@ -13,7 +13,12 @@ export default function App() {
   const { wraps, error, busy, addFiles } = useWraps(vendors, year)
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (wraps.length) results.current?.scrollIntoView({ block: 'start' })
+    if (!wraps.length) return
+    // Two frames later, so the inserted results are painted before the jump; in one frame Chrome scores both as a layout shift.
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => results.current?.scrollIntoView({ block: 'start' }))
+    })
+    return () => cancelAnimationFrame(id)
   }, [wraps])
   return (
     <>

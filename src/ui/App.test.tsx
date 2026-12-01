@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import axe from 'axe-core'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
@@ -47,7 +47,7 @@ test('the page brings the results into view after a load', async () => {
   expect(scrolledTo).toEqual([])
   fireEvent.change(screen.getByLabelText(/drop export zips/i), { target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] } })
   const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-  expect(scrolledTo.some((el) => el.contains(heading))).toBe(true)
+  await waitFor(() => expect(scrolledTo.some((el) => el.contains(heading))).toBe(true))
 })
 
 test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
