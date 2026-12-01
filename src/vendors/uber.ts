@@ -1,5 +1,5 @@
 import type { Slide, Vendor } from '../domain'
-import { csv, num } from '../ingest/csv'
+import { csv, currencyCode, num } from '../ingest/csv'
 import { lateNight, ranking } from '../ingest/stats'
 
 // Uber writes times like "2026-03-01 02:10:00 +0000 UTC", which Date can't parse as-is.
@@ -25,7 +25,7 @@ export const uber: Vendor = {
     if (!all.length) return []
 
     // shortcut: assumes one currency per export, like Amazon.
-    const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: all[0]?.['Fare Currency'] || 'USD' })
+    const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode(all[0]?.['Fare Currency']) })
     const spent = (rows: typeof all) => money.format(rows.reduce((s, r) => s + num(r['Fare Amount']), 0))
     const cities = ranking('Top cities', rides.flatMap((r) => r.City || []), 'rides')
     const miles = rides.reduce((s, r) => s + num(r['Distance (miles)']), 0)

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
-import { expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
+
+afterEach(cleanup)
 
 test('dropping a Netflix export shows its wrap', async () => {
   render(<App />)
@@ -25,4 +27,18 @@ test('dropping a Netflix export shows its wrap', async () => {
     ['Late-night sessions', '1', 'Started between midnight and 4am'],
     ['Favorite device', 'Apple TV', undefined],
   ])
+})
+
+test('a malformed Amazon currency shows an error on that wrap and keeps the page', async () => {
+  render(<App />)
+  const orders = `Order ID,Order Date,Currency,Total Owed,Quantity,Order Status,Product Name
+111,2026-02-01T10:00:00Z,$,10.50,1,Closed,Socks
+`
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([orders], 'Retail.OrderHistory.1.csv'), new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+
+  const amazon = (await screen.findByRole('heading', { level: 2, name: 'Amazon 2026' })).closest('section')!
+  expect(within(amazon).getByRole('alert').textContent).toMatch(/^Couldn't parse this export: .*\$/)
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })

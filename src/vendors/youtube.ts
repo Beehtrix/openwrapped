@@ -24,7 +24,14 @@ export const youtube: Vendor = {
     if (!watches.length) return []
 
     // Removed/private videos have no channel.
-    const channels = ranking('Top channels', watches.flatMap((w) => w.subtitles?.[0]?.name ?? []), 'videos')
+    const channels = ranking(
+      'Top channels',
+      watches.flatMap((w) => {
+        const name: unknown = w.subtitles?.[0]?.name
+        return typeof name === 'string' ? [name] : []
+      }),
+      'videos',
+    )
     const dates = watches.map((w) => w.at)
     return [
       { kind: 'stat', title: 'Videos watched', value: watches.length },

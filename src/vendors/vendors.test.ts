@@ -59,6 +59,22 @@ test('amazon', () => {
   expect(headline(s, 'Busiest month')).toBe('February')
 })
 
+test('amazon rejects a malformed currency code inside wrap', () => {
+  const orders = `Order ID,Order Date,Currency,Total Owed,Quantity,Order Status,Product Name
+111,2026-02-01T10:00:00Z,$,10.50,1,Closed,Socks
+`
+  expect(() => amazon.wrap({ 'Retail.OrderHistory.1.csv': orders }, 2026)).toThrow(/\$/)
+})
+
+test('youtube ranks only channels whose name is text', () => {
+  const json = JSON.stringify([
+    { title: 'Watched A', time: '2026-05-01T15:00:00.000Z', subtitles: [{ name: { odd: true } }] },
+    { title: 'Watched B', time: '2026-05-02T15:00:00.000Z', subtitles: [{ name: { odd: true } }] },
+    { title: 'Watched C', time: '2026-05-03T15:00:00.000Z', subtitles: [{ name: 'Chan A' }] },
+  ])
+  expect(headline(youtube.wrap({ 'watch-history.json': json }, 2026), 'Top channels')).toBe('Chan A')
+})
+
 test('load picks vendor files out of a zip and accepts loose files', async () => {
   const zip = zipSync({
     'netflix-report/CONTENT_INTERACTION/ViewingActivity.csv': strToU8(netflixCsv),

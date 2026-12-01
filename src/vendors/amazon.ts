@@ -1,5 +1,5 @@
 import type { Vendor } from '../domain'
-import { csv, num } from '../ingest/csv'
+import { csv, currencyCode, num } from '../ingest/csv'
 import { busiestMonth, ranking } from '../ingest/stats'
 
 export const amazon: Vendor = {
@@ -15,7 +15,7 @@ export const amazon: Vendor = {
     if (!rows.length) return []
 
     // shortcut: assumes one currency per export; mixed-marketplace accounts get summed as the first row's currency.
-    const currency = rows[0]?.Currency || 'USD'
+    const currency = currencyCode(rows[0]?.Currency)
     const orders = new Set(rows.map((r) => r['Order ID'])).size
     const items = rows.reduce((s, r) => s + (num(r.Quantity) || 1), 0)
     return [
