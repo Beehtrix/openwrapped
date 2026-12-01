@@ -82,6 +82,18 @@ test('the header link leads to export steps for every supported service', () => 
   for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
 })
 
+test('the drop zone stays ready while the drag moves over its own text', () => {
+  render(<App />)
+  const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!
+  fireEvent.dragEnter(dropZone)
+  const title = within(dropZone).getByText(/let go/i)
+  fireEvent.dragEnter(title)
+  fireEvent.dragLeave(dropZone)
+  expect(within(dropZone).queryByText(/let go/i)).toBeTruthy()
+  fireEvent.dragLeave(title)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
 test('dragging files over the drop zone shows it is ready to take them', () => {
   render(<App />)
   const dropZone = screen.getByLabelText(/drop export zips/i).closest('label')!

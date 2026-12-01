@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) => void }) {
   const [over, setOver] = useState(false)
+  const depth = useRef(0)
   const pick = (files: FileList | null) => {
     if (files?.length) onFiles([...files])
   }
@@ -9,11 +10,17 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
     <label
       className="drop"
       data-state={busy ? 'reading' : over ? 'over' : 'idle'}
-      onDragEnter={() => setOver(true)}
+      onDragEnter={() => {
+        depth.current++
+        setOver(true)
+      }}
       onDragOver={(e) => e.preventDefault()}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={() => {
+        if (--depth.current === 0) setOver(false)
+      }}
       onDrop={(e) => {
         e.preventDefault()
+        depth.current = 0
         setOver(false)
         pick(e.dataTransfer.files)
       }}

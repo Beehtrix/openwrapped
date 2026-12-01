@@ -142,7 +142,6 @@ main {
   cursor: pointer;
   transition: transform 200ms var(--ease-back), background-color 150ms var(--ease-out);
 }
-.drop > * { pointer-events: none; }
 .drop:hover { transform: translateY(-3px); }
 .drop:focus-within { outline: 3px solid var(--focus); outline-offset: 4px; }
 .drop[data-state='over'] {
