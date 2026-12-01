@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { afterEach, expect, test, vi } from 'vitest'
+import { count, optedOut, setOptedOut, validId } from './analytics'
+
+const ID = '00000000-0000-4000-8000-000000000000'
+const trackers = () => document.querySelectorAll<HTMLScriptElement>('script[data-website-id]')
+const setDoNotTrack = (value: string | null) => Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  localStorage.clear()
+  trackers().forEach((s) => s.remove())
+  setDoNotTrack(null)
+})
+
+test('only a UUID is a valid Umami website ID', () => {
+  expect(validId(ID)).toBe(ID)
+  expect(validId('6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7')).toBe('6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7')
+  for (const bad of [undefined, '', 'openwrapped', `${ID}x`, ` ${ID}`, '00000000-0000-4000-8000-00000000000g', `${ID}"><script>`]) expect(validId(bad)).toBeUndefined()
+})
+
+test('counting adds the vendored tracker once, sending page views to Umami Cloud', () => {
+  count(ID)
+  count(ID)
+  expect(trackers()).toHaveLength(1)
+  const s = trackers()[0]!
+  expect(s.getAttribute('src')).toBe('umami.js')
+  expect({ ...s.dataset }).toEqual({
+    websiteId: ID,
+    hostUrl: 'https://gateway.umami.is',
+    doNotTrack: 'true',
+    excludeSearch: 'true',
+    excludeHash: 'true',
+  })
+})
+
+test('without a valid website ID nothing is counted', () => {
+  count(undefined)
+  count('not-a-uuid')
+  expect(trackers()).toHaveLength(0)
+})
+
+test("an opted-out visitor is not counted until they opt back in, using Umami's own flag", () => {
+  expect(optedOut()).toBe(false)
+  setOptedOut(true)
+  expect(localStorage.getItem('umami.disabled')).toBeTruthy()
+  expect(optedOut()).toBe(true)
+  count(ID)
+  expect(trackers()).toHaveLength(0)
+
+  setOptedOut(false)
+  expect(optedOut()).toBe(false)
+  count(ID)
+  expect(trackers()).toHaveLength(1)
+})
+
+test('Do Not Track stops counting', () => {
+  setDoNotTrack('1')
+  count(ID)
+  expect(trackers()).toHaveLength(0)
+})
+
+test('storage that throws reads as not opted out and reports the failed save', () => {
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
+  expect(optedOut()).toBe(false)
+  expect(setOptedOut(true)).toBe(false)
+})
+
+test('a saved opt-out reports success', () => {
+  expect(setOptedOut(true)).toBe(true)
+  expect(setOptedOut(false)).toBe(true)
+})
