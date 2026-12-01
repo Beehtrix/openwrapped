@@ -1,4 +1,4 @@
-import type { Vendor } from '../domain'
+import type { Slide, Vendor } from '../domain'
 import { csv, num } from '../ingest/csv'
 import { lateNight, ranking } from '../ingest/stats'
 
@@ -29,16 +29,15 @@ export const uber: Vendor = {
     const spent = (rows: typeof all) => money.format(rows.reduce((s, r) => s + num(r['Fare Amount']), 0))
     const cities = ranking('Top cities', rides.flatMap((r) => r.City || []), 'rides')
     const miles = rides.reduce((s, r) => s + num(r['Distance (miles)']), 0)
-    return [
-      ...(rides.length
-        ? [
-            { kind: 'stat', title: 'Rides taken', value: rides.length, detail: `${spent(rides)} on rides` } as const,
-            { kind: 'stat', title: 'Miles traveled', value: Math.round(miles) } as const,
-            ...(cities.items.length ? [cities] : []),
-            { kind: 'stat', title: 'Late-night rides', value: lateNight(rides.map((r) => r.at)), detail: 'Started between midnight and 4am' } as const,
-          ]
-        : []),
-      ...(eats.length ? [{ kind: 'stat', title: 'Uber Eats orders', value: eats.length, detail: `${spent(eats)} on delivery` } as const] : []),
-    ]
+    const rideSlides: Slide[] = rides.length
+      ? [
+          { kind: 'stat', title: 'Rides taken', value: rides.length, detail: `${spent(rides)} on rides` },
+          { kind: 'stat', title: 'Miles traveled', value: Math.round(miles) },
+          ...(cities.items.length ? [cities] : []),
+          { kind: 'stat', title: 'Late-night rides', value: lateNight(rides.map((r) => r.at)), detail: 'Started between midnight and 4am' },
+        ]
+      : []
+    const eatsSlides: Slide[] = eats.length ? [{ kind: 'stat', title: 'Uber Eats orders', value: eats.length, detail: `${spent(eats)} on delivery` }] : []
+    return [...rideSlides, ...eatsSlides]
   },
 }
