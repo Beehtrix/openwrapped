@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { formats } from './formats'
-import { createRenderer, type Ctx } from './render'
+import { type Ctx, createRenderer } from './render'
 import { templates } from './templates'
 import { buildScenes } from './timeline'
 
