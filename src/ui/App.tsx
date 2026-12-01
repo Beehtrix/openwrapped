@@ -4,12 +4,13 @@ import { year } from '../domain'
 import { vendors } from '../vendors'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
+import { HandleForm } from './HandleForm'
 import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
 export default function App() {
-  const { wraps, error, busy, addFiles } = useWraps(vendors, year)
+  const { wraps, error, busy, lookingUp, addFiles, addHandle } = useWraps(vendors, year)
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -28,6 +29,7 @@ export default function App() {
             Turn your data exports into story slides and a video you can share.
           </p>
           <DropZone busy={busy} onFiles={addFiles} />
+          <HandleForm busy={lookingUp} onHandle={addHandle} />
           {error && (
             <p role="alert" className="callout callout-error">
               {error}
@@ -37,8 +39,8 @@ export default function App() {
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {vendors.map((v) => (
-                <li key={v.name}>{v.name}</li>
+              {[...vendors.map((v) => v.name), 'GitHub'].map((name) => (
+                <li key={name}>{name}</li>
               ))}
             </ul>
           </div>

@@ -504,3 +504,183 @@ test('Save image waits for the fonts that cover its text, then downloads the sha
     Reflect.deleteProperty(URL, 'revokeObjectURL')
   }
 })
+
+const githubUser = { login: 'octocat', id: 583231 }
+const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
+  total_count: n,
+  incomplete_results: false,
+  items: Array.from({ length: n }, (_, i) => ({
+    commit: { author: { date: `2026-04-0${i + 1}T12:00:00.000-07:00` } },
+    repository: { full_name: repo },
+  })),
+})
+const githubCount = (n: number) => ({ total_count: n, incomplete_results: false, items: [] })
+
+/** Stubs the global fetch with GitHub's answers; `user` is the status /users/… answers with. */
+function stubGithub({ user = 200, commits = 3, repo = 'octocat/Hello-World' } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    const body = url.includes('/users/')
+      ? githubUser
+      : url.includes('search/commits')
+        ? githubCommits(commits, repo)
+        : githubCount(url.includes('type:pr') ? 4 : 1)
+    return new Response(JSON.stringify(url.includes('/users/') && user !== 200 ? {} : body), {
+      status: url.includes('/users/') ? user : 200,
+    })
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const lookUp = (handle: string) => {
+  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+    target: { value: handle },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
+}
+
+const sectionNamed = async (name: string) => {
+  const section = (await screen.findByRole('heading', { level: 2, name })).closest('section')
+  assert(section)
+  return section
+}
+
+test('looking up a GitHub handle shows a GitHub wrap', async () => {
+  stubGithub()
+  try {
+    render(<App />)
+    lookUp('@octocat')
+    const github = await sectionNamed('GitHub 2026')
+    expect(
+      within(github)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Commits', 'Pull requests', 'Top repos', 'Late-night commits', 'Longest streak'])
+    expect(within(github).getByText('Make a video')).toBeTruthy()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('an invalid handle says why under the field and asks GitHub nothing', () => {
+  const { fetch } = stubGithub()
+  try {
+    render(<App />)
+    lookUp('octo--cat')
+    const field = screen.getByLabelText('Or use your GitHub handle')
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    const message = field.getAttribute('aria-describedby')
+    assert(message)
+    expect(document.getElementById(message)?.textContent).toMatch(
+      /letters, digits and single hyphens/,
+    )
+    expect(fetch).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('the lookup button says it is looking while GitHub answers', async () => {
+  stubGithub()
+  try {
+    render(<App />)
+    lookUp('octocat')
+    expect(screen.getByRole('button', { name: 'Looking up…' })).toBeTruthy()
+    await sectionNamed('GitHub 2026')
+    expect(screen.getByRole('button', { name: 'Look up' })).toBeTruthy()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('an unknown GitHub user is reported and the dropped-file wraps stay', async () => {
+  stubGithub({ user: 404 })
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await sectionNamed('Netflix 2026')
+    lookUp('octocat')
+    expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
+    expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('a file dropped after a lookup keeps the GitHub wrap', async () => {
+  stubGithub()
+  try {
+    render(<App />)
+    lookUp('octocat')
+    await sectionNamed('GitHub 2026')
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await sectionNamed('Netflix 2026')
+    expect(screen.getByRole('heading', { level: 2, name: 'GitHub 2026' })).toBeTruthy()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('a second lookup replaces the first GitHub wrap', async () => {
+  stubGithub({ repo: 'octocat/first' })
+  try {
+    render(<App />)
+    lookUp('octocat')
+    await screen.findByText('octocat/first')
+    stubGithub({ repo: 'octocat/second' })
+    lookUp('octocat')
+    await screen.findByText('octocat/second')
+    expect(screen.queryByText('octocat/first')).toBeNull()
+    expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('a lookup sends the handle only to GitHub and leaves the page address alone', async () => {
+  const { urls } = stubGithub()
+  try {
+    render(<App />)
+    const address = location.href
+    lookUp('octocat')
+    await sectionNamed('GitHub 2026')
+    expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
+    expect(location.href).toBe(address)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('the services next to the drop zone include GitHub', () => {
+  render(<App />)
+  const chips = screen.getByText('Works with').nextElementSibling
+  assert(chips)
+  expect([...chips.children].map((li) => li.textContent)).toEqual([
+    ...vendors.map((v) => v.name),
+    'GitHub',
+  ])
+})
+
+test('the page has no axe violations with a handle error and after a lookup', async () => {
+  stubGithub()
+  try {
+    render(
+      <Layout page="home">
+        <App />
+      </Layout>,
+    )
+    lookUp('-')
+    expect(await violations()).toEqual([])
+    lookUp('octocat')
+    await sectionNamed('GitHub 2026')
+    expect(await violations()).toEqual([])
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

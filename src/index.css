@@ -254,6 +254,47 @@ main {
   color: inherit;
 }
 
+.handle {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: var(--s3);
+}
+.handle label {
+  font-weight: 700;
+}
+.handle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.handle input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.65rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+.handle input::placeholder {
+  color: var(--muted);
+}
+.handle input[aria-invalid='true'] {
+  border-color: var(--error-ink);
+}
+.handle .button[aria-disabled='true'] {
+  cursor: progress;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+.handle-error {
+  margin: 0;
+  color: var(--error-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
 @keyframes pulse {
   to {
     opacity: 0.45;

@@ -3,13 +3,17 @@ import { useMemo, useState } from 'react'
 import type { Slide, Vendor } from '../domain'
 import { errorMessage } from '../errorMessage'
 import { type Loaded, load } from '../ingest/load'
+import { fetchGithub, type Handle } from '../vendors/github'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string }
 
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
+  // Kept apart from the dropped files, so a drop and a lookup never replace each other.
+  const [github, setGithub] = useState<Wrap>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [lookingUp, setLookingUp] = useState(false)
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -25,7 +29,18 @@ export function useWraps(vendors: Vendor[], year: number) {
     setBusy(false)
   }
 
-  const wraps = useMemo(
+  async function addHandle(handle: Handle) {
+    setLookingUp(true)
+    setError('')
+    try {
+      setGithub({ name: 'GitHub', slides: await fetchGithub(handle, year, fetch) })
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+    setLookingUp(false)
+  }
+
+  const fileWraps = useMemo(
     () =>
       loaded.map(({ vendor, files }): Wrap => {
         try {
@@ -36,6 +51,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       }),
     [loaded, year],
   )
+  const wraps = useMemo(() => (github ? [...fileWraps, github] : fileWraps), [fileWraps, github])
 
-  return { wraps, error, busy, addFiles }
+  return { wraps, error, busy, lookingUp, addFiles, addHandle }
 }
