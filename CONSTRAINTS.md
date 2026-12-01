@@ -21,7 +21,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 | Lint | Zero errors, incl. `react-hooks` rules | `pnpm lint` | every commit |
 | Tests | All pass | `pnpm test` | every commit |
 | Build | Succeeds | `pnpm build` | every commit |
-| Architecture | `src/domain.ts`, `src/format.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/video/**` imports nothing from `src/ui/**` except shared helpers explicitly listed in the lint rule. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
+| Architecture | `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/video/**` imports nothing from `src/ui/**`. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
 | Trust boundary | Data parsed from user files is shape-checked or guarded before use; no `!` or `as T` on it without a guard | review | review |
 
 Why architecture as a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs to keep, and ESLint already ships the rule, so it costs no new tool.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { errorMessage } from '../ui/errorMessage'
+import { errorMessage } from '../errorMessage'
 import { downloadBlob } from './download'
 import { exportMp4, type ExportOptions } from './encode'
 

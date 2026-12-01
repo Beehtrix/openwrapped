@@ -14,18 +14,19 @@ cannot send data anywhere.
   which typescript-eslint needs until TS 7.1 ships an API.
 
 ## Architecture
-Dependencies point one way: `ui/` uses `video/`, and both use `domain.ts`, `format.ts`, `ingest/`
-and `vendors/`, never the reverse. `pnpm lint` enforces this (see `CONSTRAINTS.md`).
+Dependencies point one way: `ui/` uses `video/`, and both use `domain.ts`, `format.ts`, `errorMessage.ts`,
+`ingest/` and `vendors/`, never the reverse. `pnpm lint` enforces this (see `CONSTRAINTS.md`).
 
 ```
 src/
-  domain.ts     Slide (stat | ranking) and Vendor types
-  format.ts     formatStat (numbers, currency, count-up), rankingLines
-  ingest/       load(dropped, vendors) unzips only matching files; csv, num; top, ranking, lateNight, busiestMonth
-  vendors/      one parser per vendor; index.ts is the registry
-  video/        timeline, render (canvas renderer per slide kind), templates, formats, audio, encode, download,
-                VideoStudio with usePlayback, useSoundtrack, useExport
-  ui/           App, useWraps, DropZone, WrapSection, SlideView (DOM view per slide kind), ExportGuide, errorMessage
+  domain.ts        Slide (stat | ranking) and Vendor types
+  format.ts        formatStat (numbers, currency, count-up), rankingLines
+  errorMessage.ts  the message of anything thrown, shared by ui/ and video/
+  ingest/          load(dropped, vendors) unzips only matching files; csv, num; top, ranking, lateNight, busiestMonth
+  vendors/         one parser per vendor; index.ts is the registry
+  video/           timeline, render (canvas renderer per slide kind), templates, formats, audio, encode, download,
+                   VideoStudio with usePlayback, useSoundtrack, useExport
+  ui/              App, useWraps, DropZone, WrapSection, SlideView (DOM view per slide kind), ExportGuide
 ```
 
 - Slides hold raw values. A `stat` keeps its number (with `Intl.NumberFormat` options for money) or a
