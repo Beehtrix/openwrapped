@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Slide } from './lib'
 import { exportMp4, formats, playAudio } from './video/export'
 import { buildScenes, drawFrame, totalDuration } from './video/scenes'
@@ -18,10 +18,13 @@ export function Video({ vendor, year, slides }: { vendor: string; year: number; 
   const audioCtx = useRef<AudioContext | null>(null)
   const getAudioCtx = () => (audioCtx.current ??= new AudioContext())
 
-  const draw = (t: number) => {
-    const ctx = canvas.current?.getContext('2d')
-    if (ctx) drawFrame(ctx, t, scenes, template, format.w, format.h)
-  }
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d')
+      if (ctx) drawFrame(ctx, t, scenes, template, format.w, format.h)
+    },
+    [scenes, template, format],
+  )
 
   // Still frame whenever settings change while paused.
   useEffect(() => {
@@ -50,7 +53,7 @@ export function Video({ vendor, year, slides }: { vendor: string; year: number; 
       src?.stop()
     }
     // Restart playback from the current time when anything that changes the frames changes.
-  }, [playing, scenes, template, format, audio, duration])
+  }, [playing, draw, audio, duration])
 
   async function onAudio(file?: File) {
     if (!file) return

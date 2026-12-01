@@ -9,7 +9,7 @@ export type Template = {
   background: (ctx: Ctx, t: number, w: number, h: number) => void
 }
 
-export const templates: Template[] = [
+export const templates: [Template, ...Template[]] = [
   {
     name: 'Neon',
     font: 'system-ui, sans-serif',

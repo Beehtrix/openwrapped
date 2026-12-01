@@ -3,25 +3,26 @@ import type { Template } from './templates'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Scene = Slide & { start: number; duration: number }
+/** Never empty: the intro and outro are always there. */
+export type Scenes = [Scene, ...Scene[]]
 
 /** Intro + one scene per slide + outro, laid end to end. */
-export function buildScenes(vendor: string, year: number, slides: Slide[]): Scene[] {
-  const all = [
-    { title: `Your ${year} on`, value: vendor, detail: 'Wrapped' },
-    ...slides,
-    { title: 'Get yours at', value: 'OpenWrapped', detail: 'Made in your browser, from your own data' },
-  ]
+export function buildScenes(vendor: string, year: number, slides: Slide[]): Scenes {
   let start = 0
-  return all.map((s, i) => {
-    const duration = i === 0 || i === all.length - 1 ? 2.5 : 3.5
+  const place = (s: Slide, duration: number): Scene => {
     start += duration
     return { ...s, start: start - duration, duration }
-  })
+  }
+  return [
+    place({ title: `Your ${year} on`, value: vendor, detail: 'Wrapped' }, 2.5),
+    ...slides.map((s) => place(s, 3.5)),
+    place({ title: 'Get yours at', value: 'OpenWrapped', detail: 'Made in your browser, from your own data' }, 2.5),
+  ]
 }
 
-export const totalDuration = (scenes: Scene[]) => scenes[scenes.length - 1].start + scenes[scenes.length - 1].duration
+export const totalDuration = (scenes: Scenes) => scenes.reduce((sum, s) => sum + s.duration, 0)
 
-export const sceneAt = (scenes: Scene[], t: number) => scenes.filter((s) => s.start <= t).at(-1) ?? scenes[0]
+export const sceneAt = (scenes: Scenes, t: number) => scenes.filter((s) => s.start <= t).at(-1) ?? scenes[0]
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
@@ -31,9 +32,10 @@ export function countUp(value: string, p: number) {
   // shortcut: expects en-style numbers ("1,234.5"); other locales still end on the right value but count oddly.
   const m = value.match(/^(\D*?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\D*)$/)
   if (!m || p >= 1) return value
-  const decimals = m[3] ? m[3].length - 1 : 0
-  const n = Number(m[2].replace(/,/g, '') + (m[3] ?? '')) * clamp(p)
-  return m[1] + n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + m[4]
+  const [, prefix = '', int = '', frac = '', suffix = ''] = m
+  const decimals = frac ? frac.length - 1 : 0
+  const n = Number(int.replace(/,/g, '') + frac) * clamp(p)
+  return prefix + n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix
 }
 
 function wrap(ctx: Ctx, text: string, maxW: number) {
@@ -47,7 +49,7 @@ function wrap(ctx: Ctx, text: string, maxW: number) {
 }
 
 /** Draws frame at time t. Pure function of its inputs, so preview and export match frame for frame. */
-export function drawFrame(ctx: Ctx, t: number, scenes: Scene[], tpl: Template, w: number, h: number) {
+export function drawFrame(ctx: Ctx, t: number, scenes: Scenes, tpl: Template, w: number, h: number) {
   const u = Math.min(w, h) / 1080
   const maxW = w * 0.84
   tpl.background(ctx, t, w, h)

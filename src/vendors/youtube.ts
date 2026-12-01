@@ -20,7 +20,7 @@ export const youtube: Vendor = {
     const dates = watches.map((w) => w.at)
     return [
       { title: 'Videos watched', value: watches.length.toLocaleString() },
-      ...(channels.length ? [{ title: 'Top channels', value: channels[0][0], detail: list(channels, 'videos') }] : []),
+      ...(channels.length ? [{ title: 'Top channels', value: channels[0]?.[0] ?? '', detail: list(channels, 'videos') }] : []),
       { title: 'Late-night videos', value: lateNight(dates).toLocaleString(), detail: 'Watched between midnight and 4am' },
       { title: 'Busiest month', value: busiestMonth(dates) },
     ]

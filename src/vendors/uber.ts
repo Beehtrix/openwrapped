@@ -23,16 +23,16 @@ export const uber: Vendor = {
     if (!all.length) return []
 
     // shortcut: assumes one currency per export, like Amazon.
-    const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: all[0]['Fare Currency'] || 'USD' })
+    const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: all[0]?.['Fare Currency'] || 'USD' })
     const spent = (rows: typeof all) => money.format(rows.reduce((s, r) => s + num(r['Fare Amount']), 0))
-    const cities = top(rides.map((r) => r.City).filter(Boolean))
+    const cities = top(rides.flatMap((r) => r.City || []))
     const miles = rides.reduce((s, r) => s + num(r['Distance (miles)']), 0)
     return [
       ...(rides.length
         ? [
             { title: 'Rides taken', value: rides.length.toLocaleString(), detail: `${spent(rides)} on rides` },
             { title: 'Miles traveled', value: Math.round(miles).toLocaleString() },
-            ...(cities.length ? [{ title: 'Top cities', value: cities[0][0], detail: list(cities, 'rides') }] : []),
+            ...(cities.length ? [{ title: 'Top cities', value: cities[0]?.[0] ?? '', detail: list(cities, 'rides') }] : []),
             { title: 'Late-night rides', value: lateNight(rides.map((r) => r.at)).toLocaleString(), detail: 'Started between midnight and 4am' },
           ]
         : []),
