@@ -18,7 +18,8 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
         {/* On the home page a link would reload it and drop any wraps already made. */}
         {page === 'home' ? <span className="wordmark">OpenWrapped</span> : <a className="wordmark" href={base}>OpenWrapped</a>}
         <nav aria-label="Site">
-          <a href={`${base}#how`}>Get your data</a>
+          {/* Same reason: on the home page a path (./#how) reloads it when the URL has a query or index.html. */}
+          <a href={page === 'home' ? '#how' : `${base}#how`}>Get your data</a>
           {link('faq', 'FAQ')}
           {link('privacy', 'Privacy')}
         </nav>

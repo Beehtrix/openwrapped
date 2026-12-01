@@ -57,3 +57,8 @@ test('on the home page the wordmark is not a link, so clicking it cannot reload 
   expect(within(banner).getByText('OpenWrapped').closest('a')).toBeNull()
   expect(within(banner).getAllByRole('link').map((a) => a.textContent)).toEqual(['Get your data', 'FAQ', 'Privacy'])
 })
+
+test('on the home page Get your data is a pure fragment link, so it scrolls instead of reloading away a wrap', () => {
+  render(<Layout page="home"><main /></Layout>)
+  expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Get your data' }).getAttribute('href')).toBe('#how')
+})
