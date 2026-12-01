@@ -27,3 +27,8 @@ test('uber', () => {
   expect(detail('Uber Eats orders')).toContain('32.00')
   expect(uber.wrap({ 'trips_data.csv': trips }, 2020)).toEqual([])
 })
+
+test('uber rejects a malformed currency code inside wrap', () => {
+  const bad = trips.replace('4.6,20.00,USD', '4.6,20.00,$')
+  expect(() => uber.wrap({ 'trips_data.csv': bad }, 2026)).toThrow(/\$/)
+})

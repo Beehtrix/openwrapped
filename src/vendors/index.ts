@@ -1,6 +1,5 @@
-import { amazon } from './amazon'
+import { doordash } from './doordash'
 import { netflix } from './netflix'
 import { uber } from './uber'
-import { youtube } from './youtube'
 
-export const vendors = [netflix, youtube, amazon, uber]
+export const vendors = [netflix, uber, doordash]

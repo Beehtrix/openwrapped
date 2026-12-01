@@ -24,7 +24,7 @@ export const uber: Vendor = {
     const eats = all.filter(isEats)
     if (!all.length) return []
 
-    // shortcut: assumes one currency per export, like Amazon.
+    // shortcut: assumes one currency per export; mixed-currency accounts get summed as the first row's currency.
     const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode(all[0]?.['Fare Currency']) })
     const spent = (rows: typeof all) => money.format(rows.reduce((s, r) => s + num(r['Fare Amount']), 0))
     const cities = ranking('Top cities', rides.flatMap((r) => r.City || []), 'rides')
