@@ -7,7 +7,6 @@ const names = vendors.map((v) => v.name)
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(names)
 
-// on: an Umami website ID is set, so pages are counted.
 const faq = (on: boolean): [string, ReactNode][] => [
   [
     'What is OpenWrapped?',

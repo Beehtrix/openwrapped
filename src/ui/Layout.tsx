@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { validId } from '../analytics'
 import { vendors } from '../vendors'
 
-// Links are relative because the build uses base './' and may be served from a sub-path.
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
