@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import { year } from '../domain'
 import { vendors } from '../vendors'
+import { sourceNames } from '../vendors/names'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
@@ -35,11 +36,14 @@ export default function App() {
               {error}
             </p>
           )}
-          <p className="privacy">Read in your browser. Nothing is uploaded.</p>
+          <p className="privacy">
+            Files are read in your browser and never uploaded. A GitHub lookup sends only your
+            handle to GitHub.
+          </p>
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {[...vendors.map((v) => v.name), 'GitHub'].map((name) => (
+              {sourceNames.map((name) => (
                 <li key={name}>{name}</li>
               ))}
             </ul>

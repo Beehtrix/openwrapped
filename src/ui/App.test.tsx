@@ -132,9 +132,10 @@ test('a drag after a drop still resets when it leaves', async () => {
 test('each service card shows its export steps in full', () => {
   render(<App />)
   const cards = document.querySelectorAll('#how .vendors li')
-  expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual(
-    vendors.map((v) => v.how),
-  )
+  expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual([
+    ...vendors.map((v) => v.how),
+    'Nothing to export. Type your handle under the drop zone.',
+  ])
 })
 
 test('the drop zone says it is reading while files load', async () => {
@@ -166,7 +167,8 @@ test('the header link leads to export steps for every supported service', () => 
   const guide = document.querySelector<HTMLElement>(href)
   assert(guide)
   expect(within(guide).getAllByRole('list')[0]?.children).toHaveLength(3)
-  for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
+  for (const name of [...vendors.map((v) => v.name), 'GitHub'])
+    expect(within(guide).getByRole('heading', { name })).toBeTruthy()
 })
 
 test('the drop zone stays ready while the drag moves over its own text', () => {
@@ -683,4 +685,13 @@ test('the page has no axe violations with a handle error and after a lookup', as
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+test('the home page says files stay in the browser and a lookup sends only the handle', () => {
+  render(<App />)
+  expect(
+    screen.getByText(
+      'Files are read in your browser and never uploaded. A GitHub lookup sends only your handle to GitHub.',
+    ),
+  ).toBeTruthy()
 })
