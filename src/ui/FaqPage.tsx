@@ -1,7 +1,98 @@
+import type { ReactNode } from 'react'
+import { validId } from '../analytics'
+import { year } from '../domain'
+import { vendors } from '../vendors'
+
+const names = vendors.map((v) => v.name)
+const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
+const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(names)
+
+// on: an Umami website ID is set, so pages are counted.
+const faq = (on: boolean): [string, ReactNode][] => [
+  [
+    'What is OpenWrapped?',
+    <p>
+      A web page that turns your {and} data exports into story slides about your {year}, and a video you can save and post. You drop the files on
+      the page and the slides appear right below.
+    </p>,
+  ],
+  [
+    'Which services work?',
+    <>
+      <p>These, for now:</p>
+      <ul>
+        {names.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </>,
+  ],
+  [
+    'How do I get my data?',
+    <p>
+      Ask the service for a copy of your data. It emails you a download link when the file is ready. The steps for each service are under{' '}
+      <a href="./#how">Get your data</a>. Drop the ZIP as it arrives. You don't need to unzip it.
+    </p>,
+  ],
+  [
+    'Are my files uploaded anywhere?',
+    <>
+      <p>
+        No. Your browser reads the files in this tab and builds the slides and the video there. Nothing is sent to a server, and nothing is kept
+        after you close the tab.
+      </p>
+      <p>
+        The page's security policy also tells your browser to block connections to other servers
+        {on ? ", except Umami's page counter, which never gets your files or anything read from them." : '.'}
+      </p>
+    </>,
+  ],
+  [
+    `Why only ${year}?`,
+    <p>
+      OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the slides count only what happened in {year}.
+    </p>,
+  ],
+  [
+    'Which browsers can make the video?',
+    <p>
+      The slides work in any current browser. Saving the MP4 needs a browser that can encode video itself, which a recent Chrome, Edge or Safari
+      can. A soundtrack also needs AAC or Opus audio encoding. If your browser can't do either, the page tells you before it starts.
+    </p>,
+  ],
+  [
+    'What does the analytics collect?',
+    on ? (
+      <p>
+        Page counts, with Umami Cloud: the page you opened, the page you came from, your browser, device type, screen size, language and
+        country. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
+        you used. The{' '}
+        <a href="privacy.html">privacy page</a> has the details and a switch to opt out.
+      </p>
+    ) : (
+      <p>
+        Nothing. The site doesn't count your visits. The <a href="privacy.html">privacy page</a> lists everything it does with your data.
+      </p>
+    ),
+  ],
+  [
+    'Is it free, and who makes it?',
+    <p>
+      It's free and open source under the MIT license. It's an independent project, not affiliated with {or}.
+    </p>,
+  ],
+]
+
 export function FaqPage() {
   return (
     <main className="doc">
-      <h1>Questions</h1>
+      <h1>Questions, answered.</h1>
+      {faq(validId(import.meta.env.VITE_UMAMI_WEBSITE_ID) !== undefined).map(([q, a]) => (
+        <div key={q} className="qa">
+          <h2>{q}</h2>
+          <div>{a}</div>
+        </div>
+      ))}
     </main>
   )
 }

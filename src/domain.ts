@@ -15,3 +15,6 @@ export type Vendor = {
   /** Throws a readable message on a malformed export; the page shows it on this vendor's section. */
   wrap: (files: Record<string, string>, year: number) => Slide[]
 }
+
+// shortcut: only 2026 is wrapped; vendors already take a year, so add a year picker when other years are wanted.
+export const year = 2026

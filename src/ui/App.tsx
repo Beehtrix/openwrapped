@@ -1,13 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { year } from '../domain'
 import { vendors } from '../vendors'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
-
-// shortcut: only 2026 is wrapped; vendors already take a year, so add a year picker when other years are wanted.
-const year = 2026
 
 export default function App() {
   const { wraps, error, busy, addFiles } = useWraps(vendors, year)

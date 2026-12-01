@@ -319,6 +319,17 @@ main {
 .vendors li { display: grid; gap: var(--s2); align-content: start; padding: var(--s3); border-radius: var(--radius-l); background: var(--surface); }
 .vendors h3 { justify-self: start; padding: 0.3rem 0.9rem; border-radius: 999px; background: var(--raised); color: var(--ink); font-size: 1.25rem; }
 
+.doc { padding-block: var(--s4) 0; }
+.doc h1 { max-width: 12ch; margin: 0 0 var(--s4); font-size: clamp(3rem, 1.5rem + 6vw, 5.5rem); line-height: 0.95; }
+.qa { display: grid; gap: var(--s2); padding-block: var(--s4); }
+@media (min-width: 900px) {
+  .qa { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5); }
+}
+.qa h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem); }
+.qa p, .qa ul { max-width: 60ch; margin: 0 0 var(--s2); }
+.qa > div > :last-child { margin-bottom: 0; }
+.qa ul { padding-left: 1.25em; }
+
 .site-footer { margin-top: var(--s6); background: var(--ink); color: var(--bg); }
 .site-footer > div { max-width: 1200px; margin: 0 auto; padding: var(--s5) clamp(16px, 5vw, 64px) var(--s4); }
 .site-footer p { margin: 0 0 var(--s1); max-width: 60ch; }
