@@ -8,7 +8,10 @@
   "linter": {
     "rules": {
       "preset": "recommended",
-      "correctness": { "useHookAtTopLevel": "error", "useExhaustiveDependencies": "error" }
+      "correctness": { "useHookAtTopLevel": "error", "useExhaustiveDependencies": "error" },
+      "suspicious": { "noVar": "error", "noUnusedExpressions": "error" },
+      "style": { "noCommonJs": "error", "noNamespace": "error", "useAsConstAssertion": "error" },
+      "nursery": { "noTripleSlashReference": "error" }
     }
   },
   "assist": {
