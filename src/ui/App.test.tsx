@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 import App from './App'
-import { netflixCsv } from './vendors/fixtures'
+import { netflixCsv } from '../vendors/fixtures'
 
 test('dropping a Netflix export shows its wrap', async () => {
   render(<App />)
