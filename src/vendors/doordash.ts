@@ -4,8 +4,8 @@ import { busiestMonth, ranking } from '../ingest/stats'
 
 // shortcut: CREATED_AT's format is unverified (only headers were checked); a zoneless "YYYY-MM-DD HH:MM:SS" is read as UTC, anything else is left to Date. Check against a real row.
 const parseTime = (s = '') => {
-  const utc = new Date(s.replace(' ', 'T') + 'Z')
-  return isNaN(utc.getTime()) ? new Date(s) : utc
+  const utc = new Date(`${s.replace(' ', 'T')}Z`)
+  return Number.isNaN(utc.getTime()) ? new Date(s) : utc
 }
 
 export const doordash: Vendor = {
