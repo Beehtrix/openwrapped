@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-11-30 (job 002-frontend-makeover added the accessibility row and CSS size)
+Last reviewed: 2026-12-01 (job 004-uber-csv-uploads refreshed the measured rows)
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -29,12 +29,12 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 ## Measured, not yet enforced
 
-| Metric | Today (after job 002; main @ 4c0f3ed in brackets) | Direction |
+| Metric | Today (after job 004; main @ 071ab27 in brackets) | Direction |
 |---|---|---|
-| JS bundle, gzip | 145.9 kB (144.8 kB) | must not grow by more than 2 kB without a reason in the PR |
-| CSS bundle, gzip | 3.9 kB (0.7 kB) | report in the PR when it changes |
+| JS bundle, gzip | 146.07 kB (145.9 kB) | must not grow by more than 2 kB without a reason in the PR |
+| CSS bundle, gzip | 3.9 kB (3.9 kB) | report in the PR when it changes |
 | Display font | one self-hosted variable family, latin subset 29.7 kB woff2, `font-display: swap` | no remote fonts (CSP); a second family needs a reason in the PR |
-| Test count | 37 (24) | must not fall |
+| Test count | 49 (37) | must not fall |
 
 ## Not enforced (and why)
 
