@@ -781,7 +781,7 @@ test('a second lookup replaces the first GitHub wrap', async () => {
   expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
 })
 
-test('a lookup sends the handle only to GitHub and leaves the page address alone', async () => {
+test('a lookup sends the handle only to GitHub and leaves the page address and title alone', async () => {
   const { urls } = stubGithub()
   render(<App />)
   const address = location.href
