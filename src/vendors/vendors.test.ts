@@ -29,6 +29,33 @@ test('load picks vendor files out of a zip and accepts loose files', async () =>
   expect(await load([new File(['x'], 'random.txt')], vendors)).toEqual([])
 })
 
+test('load takes only the rides and Eats files out of an Uber export ZIP', async () => {
+  const zip = zipSync({
+    'Uber Data/Rider/rider_lifetime_trips-0.csv': strToU8('x'),
+    'Uber Data/Rider/rider_lifetime_trips-1.csv': strToU8('x'),
+    'Uber Data/Rider/rider_app_analytics-0.csv': strToU8('x'),
+    'Uber Data/Rider/rider_lifetime_ratings_received-0.csv': strToU8('x'),
+    'Uber Data/Eats/eats_order_details-0.csv': strToU8('x'),
+    'Uber Data/Account and Profile/payment_methods-0.csv': strToU8('x'),
+    'Uber Data/Account and Profile/rider_eater_saved_locations.csv': strToU8('x'),
+    'Uber Data/readme.html': strToU8('x'),
+  })
+  const loaded = await load([new File([zip], 'Uber Data Request 0000.zip')], vendors)
+  expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files).sort()])).toEqual([
+    [
+      'Uber',
+      ['Uber Data/Eats/eats_order_details-0.csv', 'Uber Data/Rider/rider_lifetime_trips-0.csv', 'Uber Data/Rider/rider_lifetime_trips-1.csv'],
+    ],
+  ])
+})
+
+test('load accepts either Uber CSV on its own', async () => {
+  for (const name of ['rider_lifetime_trips-0.csv', 'eats_order_details-0.csv']) {
+    const loaded = await load([new File(['x'], name)], vendors)
+    expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([['Uber', [name]]])
+  }
+})
+
 test('load only matches the vendors it is given', async () => {
   const loaded = await load([new File([netflixCsv], 'ViewingActivity.csv'), new File(['x'], 'rider_lifetime_trips-0.csv')], [uber])
   expect(loaded.map((l) => l.vendor.name)).toEqual(['Uber'])

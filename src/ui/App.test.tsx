@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
-import { netflixCsv, uberTrips } from '../vendors/fixtures'
+import { netflixCsv, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
 import App from './App'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
@@ -194,5 +194,26 @@ test('the page has no axe violations before and after a drop', async () => {
   const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest('section')!
   netflix.querySelector('details')!.open = true
   expect(screen.getByRole('alert')).toBeTruthy()
+  expect(await violations()).toEqual([])
+})
+
+test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([uberTripsCsv], 'rider_lifetime_trips-0.csv'), new File([uberEatsCsv], 'eats_order_details-0.csv')] },
+  })
+
+  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest('section')!
+  const slides = within(uber)
+    .getAllByRole('article')
+    .map((a) => [within(a).getByRole('heading').textContent, a.querySelector('.value')?.textContent])
+  expect(slides).toEqual([
+    ['Rides taken', '3'],
+    ['Miles traveled', '10'],
+    ['Top cities', 'San Francisco'],
+    ['Late-night rides', '1'],
+    ['Uber Eats orders', '2'],
+  ])
+  expect(screen.getAllByRole('heading', { level: 2, name: /2026/ })).toHaveLength(1)
   expect(await violations()).toEqual([])
 })

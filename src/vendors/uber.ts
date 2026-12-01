@@ -52,7 +52,7 @@ export const uber: Vendor = {
   name: 'Uber',
   // Only these two files are read; the export's profile, payment and app-analytics files never leave the ZIP.
   filePattern: /(rider_lifetime_trips|eats_order_details)[^/]*\.csv$/,
-  how: 'Uber app → Account → Privacy → Download your data (or myprivacy.uber.com). Drop the ZIP, or just Rider/rider_lifetime_trips-0.csv.',
+  how: 'Uber app → Account → Privacy → Download your data (or myprivacy.uber.com). Drop the ZIP, or Rider/rider_lifetime_trips-0.csv for rides and Eats/eats_order_details-0.csv for Eats (either or both).',
   wrap(files, year) {
     const rows = (file: RegExp) => Object.entries(files).flatMap(([path, text]) => (file.test(path) ? csv(text) : []))
     return [...rideSlides(rows(tripsFile), year), ...eatsSlides(rows(eatsFile), year)]
