@@ -90,9 +90,10 @@ test('the GitHub answer says only public activity counts and why commits can dif
   const answer = answerTo('How does the GitHub wrap work?').textContent
   expect(answer).toMatch(/only public activity/i)
   expect(answer).toMatch(/contribution graph/)
-  expect(answer).toMatch(/every fork or mirror/)
+  expect(answer).toMatch(/once per fork or mirror/)
+  expect(answer).toMatch(/each commit SHA once/)
   expect(answer).toMatch(/one or two lookups a minute/)
-  expect(answer).toMatch(/latest 500/)
+  expect(answer).toMatch(/at most 500 hits/)
 })
 
 test('the uploads answer says a GitHub lookup sends the handle, and the policy allows only what the build allows', () => {
