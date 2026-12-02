@@ -4,19 +4,35 @@ import type { Slide } from '../domain'
 import { glyphsDrawn } from './fonts'
 import { formats } from './formats'
 import { createRenderer } from './render'
-import { buildScenes, totalDuration } from './timeline'
+import { buildScenes, cardTimes, type Scene, totalDuration } from './timeline'
 import { useExport } from './useExport'
 import { usePlayback } from './usePlayback'
 import { useSoundtrack } from './useSoundtrack'
+
+function cardLabel(s: Scene) {
+  if (s.kind === 'intro') return 'intro'
+  if (s.kind === 'outro') return 'share'
+  return s.title
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+const cardName = (s: Scene, i: number) => `${String(i + 1).padStart(2, '0')}-${cardLabel(s)}.png`
 
 export function VideoStudio({
   vendor,
   year,
   slides,
+  textAlternativeId,
 }: {
   vendor: string
   year: number
   slides: Slide[]
+  /** The element that holds the video's stats as text, since the canvas has none. */
+  textAlternativeId: string
 }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
@@ -29,8 +45,14 @@ export function VideoStudio({
     posterTime: scenes[0].duration / 2,
     fontText,
   })
-  const { progress, saving, start, saveImage } = useExport(setError, fontText)
+  const { progress, saving, start, saveCards } = useExport(setError, fontText)
   const name = `${vendor}-${year}-wrapped`.toLowerCase()
+
+  function onSaveCards() {
+    pause()
+    const cards = cardTimes(scenes).map(({ scene, t }, i) => ({ name: cardName(scene, i), t }))
+    void saveCards(render, format, cards, `${name}-cards.zip`)
+  }
 
   function onExport() {
     pause()
@@ -45,9 +67,28 @@ export function VideoStudio({
         ref={canvas}
         width={format.w}
         height={format.h}
+        role="img"
         aria-label={`${vendor} ${year} video preview`}
+        aria-describedby={textAlternativeId}
       />
       <div className="controls">
+        <div className="actions">
+          <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
+            {saving ? 'Making cards…' : 'Download cards'}
+          </button>
+          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
+            {exporting ? 'Exporting…' : 'Export MP4'}
+          </button>
+        </div>
+        {exporting && <progress value={progress} aria-label="Export progress" />}
+        {error && (
+          <p role="alert" className="callout callout-error">
+            {error}
+          </p>
+        )}
         <label className="field">
           <span>Size</span>
           <select
@@ -80,28 +121,6 @@ export function VideoStudio({
           >
             Remove {soundtrack.audio.name}
           </button>
-        )}
-        <div className="actions">
-          <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
-            {playing ? 'Pause' : 'Play'}
-          </button>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => void saveImage(render, format, duration, `${name}.png`)}
-            disabled={busy}
-          >
-            Save image
-          </button>
-          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
-            {exporting ? 'Exporting…' : 'Export MP4'}
-          </button>
-        </div>
-        {exporting && <progress value={progress} aria-label="Export progress" />}
-        {error && (
-          <p role="alert" className="callout callout-error">
-            {error}
-          </p>
         )}
       </div>
     </div>

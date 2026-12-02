@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import axe from 'axe-core'
-import { strToU8, zipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
@@ -68,6 +68,31 @@ test('dropping a Netflix export shows its wrap', async () => {
     '2',
     '1',
   ])
+})
+
+test('a wrap shows its video studio with no click, and its stats only as text for screen readers', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const netflix = await sectionNamed('Netflix 2026')
+  const exportButton = await within(netflix).findByRole('button', { name: 'Export MP4' })
+  // The actions come first after the preview, so they also come first in tab order.
+  const size = within(netflix).getByRole('combobox', { name: 'Size' })
+  expect(exportButton.compareDocumentPosition(size) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const preview = within(netflix).getByRole('img', { name: 'Netflix 2026 video preview' })
+  expect(within(netflix).queryByText('Make a video')).toBeNull()
+  expect(netflix.querySelector('details')).toBeNull()
+  const stats = within(netflix).getAllByRole('article')
+  expect(stats.map((a) => within(a).getByRole('heading', { level: 3 }).textContent)).toEqual([
+    'Hours watched',
+    'Top shows',
+    'Late-night sessions',
+    'Favorite device',
+  ])
+  for (const a of stats) expect(a.closest('.visually-hidden')).toBeTruthy()
+  const description = document.getElementById(String(preview.getAttribute('aria-describedby')))
+  for (const a of stats) expect(description?.contains(a)).toBe(true)
 })
 
 test('the page brings the results into view after a load', async () => {
@@ -153,9 +178,9 @@ test('the drop zone says it is reading while files load', async () => {
   expect(within(dropZone).queryByText(/reading/i)).toBeNull()
 })
 
-test('the example slides in the hero are not mistaken for a real wrap', () => {
+test('the example cards in the hero are not mistaken for a real wrap', () => {
   render(<App />)
-  expect(screen.getByText(/example slides/i)).toBeTruthy()
+  expect(screen.getByText(/example cards/i)).toBeTruthy()
   expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
   expect(screen.queryAllByRole('article')).toEqual([])
 })
@@ -265,9 +290,7 @@ test('the page has no axe violations before and after a drop', async () => {
     'section',
   )
   assert(netflix)
-  const details = netflix.querySelector('details')
-  assert(details)
-  details.open = true
+  await within(netflix).findByRole('combobox', { name: 'Size' })
   expect(screen.getByRole('alert')).toBeTruthy()
   expect(await violations()).toEqual([])
 })
@@ -341,9 +364,6 @@ test('the video studio offers a size but no template to pick', async () => {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-  const details = document.querySelector('details')
-  assert(details)
-  details.open = true
   expect(await screen.findByRole('combobox', { name: 'Size' })).toBeTruthy()
   expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
 })
@@ -360,7 +380,7 @@ test('export waits for the fonts that cover its text before it starts', async ()
     const before = asked.length
     fireEvent.click(exportButton)
     asksForDrawnText(asked.slice(before))
-    expect(screen.getByRole('button', { name: 'Save image' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: 'Download cards' })).toHaveProperty('disabled', true)
     // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
     await new Promise((r) => setTimeout(r, 20))
     expect(screen.queryByRole('alert')).toBeNull()
@@ -371,7 +391,7 @@ test('export waits for the fonts that cover its text before it starts', async ()
   }
 })
 
-test('Save image stays disabled until its own save finishes', async () => {
+test('Download cards pauses the preview, keeps the studio controls disabled until it ends, and reports a failure', async () => {
   let fontsLoaded = () => {}
   const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
   Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
@@ -381,13 +401,27 @@ test('Save image stays disabled until its own save finishes', async () => {
       target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-    const save = await screen.findByRole('button', { name: 'Save image' })
-    fireEvent.click(save)
-    expect(save).toHaveProperty('disabled', true)
+    const download = await screen.findByRole('button', { name: 'Download cards' })
+    const play = screen.getByRole('button', { name: 'Play' })
+    fireEvent.click(play)
+    expect(play.textContent).toBe('Pause')
+    const controls = [
+      download,
+      screen.getByRole('button', { name: 'Export MP4' }),
+      play,
+      screen.getByRole('combobox', { name: 'Size' }),
+      screen.getByLabelText(/^Soundtrack/),
+    ]
+    fireEvent.click(download)
+    expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => true))
+    expect(download.textContent).toBe('Making cards…')
+    // The preview stops, since its Pause button is disabled until the cards are done.
+    expect(play.textContent).toBe('Play')
     fontsLoaded()
-    // jsdom can't draw, so the save ends in an error, and the button comes back.
-    await screen.findByRole('alert')
-    expect(save).toHaveProperty('disabled', false)
+    // jsdom can't draw, so the download ends in an error, and the controls come back.
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Saving the cards failed: /)
+    expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => false))
+    expect(download.textContent).toBe('Download cards')
   } finally {
     Reflect.deleteProperty(document, 'fonts')
   }
@@ -461,24 +495,31 @@ test('the preview waits for the fonts that cover its text before it draws', asyn
   }
 })
 
-test('Save image waits for the fonts that cover its text, then downloads the share card as a PNG at the chosen size', async () => {
+test('Download cards waits for the fonts, then saves every scene as a settled PNG at the chosen size in one zip', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
   const drawn = stubCanvas()
-  const saved: { name: string; canvas?: HTMLCanvasElement }[] = []
-  const encoded: HTMLCanvasElement[] = []
+  // Each stand-in PNG's bytes are an id that leads back to what was drawn for it.
+  const drawnFor = new Map<string, { size: number[]; texts: string[] }>()
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
     this: HTMLCanvasElement,
     done,
   ) {
-    encoded.push(this)
-    done(new Blob(['png'], { type: 'image/png' }))
+    const id = `card ${drawnFor.size}`
+    drawnFor.set(id, { size: [this.width, this.height], texts: drawn.get(this)?.splice(0) ?? [] })
+    done(new Blob([id], { type: 'image/png' }))
   })
+  const saved: { name: string; blob: Blob }[] = []
+  const blobs: Blob[] = []
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
     this: HTMLAnchorElement,
   ) {
-    saved.push({ name: this.download, canvas: encoded.at(-1) })
+    const blob = blobs.at(-1)
+    if (blob) saved.push({ name: this.download, blob })
   })
-  URL.createObjectURL = () => 'blob:share'
+  URL.createObjectURL = (blob: Blob) => {
+    blobs.push(blob)
+    return 'blob:cards'
+  }
   URL.revokeObjectURL = () => {}
   const { release, asked } = holdFonts()
   try {
@@ -486,21 +527,49 @@ test('Save image waits for the fonts that cover its text, then downloads the sha
     fireEvent.change(screen.getByLabelText(/drop export zips/i), {
       target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
-    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    const netflix = await sectionNamed('Netflix 2026')
     fireEvent.change(await screen.findByRole('combobox', { name: 'Size' }), {
-      target: { value: '1:1 (Feed)' },
+      target: { value: '16:9 (YouTube)' },
     })
     const before = asked.length
-    fireEvent.click(screen.getByRole('button', { name: 'Save image' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download cards' }))
     asksForDrawnText(asked.slice(before))
     await new Promise((r) => setTimeout(r, 20))
     expect(saved).toEqual([])
     release()
-    await waitFor(() => expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped.png']))
-    const image = saved[0]?.canvas
-    assert(image)
-    expect([image.width, image.height]).toEqual([1080, 1080])
-    expect(drawn.get(image)).toEqual(expect.arrayContaining(['Netflix 2026', 'openwrapped.com']))
+    await waitFor(() =>
+      expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped-cards.zip']),
+    )
+    expect(screen.queryByRole('button', { name: 'Save image' })).toBeNull()
+
+    const zip = saved[0]?.blob
+    assert(zip)
+    const entries = Object.entries(unzipSync(new Uint8Array(await zip.arrayBuffer())))
+    expect(entries.map(([name]) => name)).toEqual([
+      '01-intro.png',
+      '02-hours-watched.png',
+      '03-top-shows.png',
+      '04-late-night-sessions.png',
+      '05-favorite-device.png',
+      '06-share.png',
+    ])
+    const cards = entries.map(([, bytes]) => {
+      const png = drawnFor.get(strFromU8(bytes))
+      assert(png)
+      return png
+    })
+    for (const card of cards) expect(card.size).toEqual([1920, 1080])
+    const stats = within(netflix)
+      .getAllByRole('article')
+      .map((a) => [
+        String(within(a).getByRole('heading').textContent).toUpperCase(),
+        String(a.querySelector('.value')?.textContent),
+      ])
+    expect(cards.map((c) => c.texts)).toEqual([
+      expect.arrayContaining(['Your 2026', 'Netflix']),
+      ...stats.map((texts) => expect.arrayContaining(texts)),
+      expect.arrayContaining(['Netflix 2026', 'openwrapped.com']),
+    ])
   } finally {
     vi.runOnlyPendingTimers()
     vi.useRealTimers()
@@ -577,7 +646,7 @@ test('looking up a GitHub handle shows a GitHub wrap', async () => {
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent),
   ).toEqual(['Commits', 'Pull requests', 'Top repos', 'Late-night commits', 'Longest streak'])
-  expect(within(github).getByText('Make a video')).toBeTruthy()
+  expect(await within(github).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
 })
 
 test('an invalid handle says why under the field and asks GitHub nothing', () => {
@@ -699,9 +768,9 @@ test('typing after a refused handle clears the error until the next submit', () 
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-test('the hero caption does not say slides come only from files', () => {
+test('the hero caption does not say cards come only from files', () => {
   render(<App />)
-  expect(screen.getByText('Example slides. Yours come from your own data.')).toBeTruthy()
+  expect(screen.getByText('Example cards. Yours come from your own data.')).toBeTruthy()
 })
 
 test.each([
@@ -754,7 +823,9 @@ test('a handle with no public activity in the year shows an empty GitHub wrap an
   lookUp('octocat')
   const github = await sectionNamed('GitHub 2026')
   expect(within(github).getByText('No activity found for 2026.')).toBeTruthy()
-  expect(within(github).queryByText('Make a video')).toBeNull()
+  await new Promise((r) => setTimeout(r, 20))
+  expect(within(github).queryByLabelText(/video preview/)).toBeNull()
+  expect(within(github).queryByText(/video studio/)).toBeNull()
 })
 
 test('a file dropped after a lookup keeps the GitHub wrap', async () => {

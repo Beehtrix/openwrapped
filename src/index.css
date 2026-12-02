@@ -227,19 +227,19 @@ main {
   }
 }
 
-:is(.slides > *, .fan > *):nth-child(4n + 1) {
+.fan > *:nth-child(4n + 1) {
   --card: var(--c1);
   --card-ink: var(--c1-ink);
 }
-:is(.slides > *, .fan > *):nth-child(4n + 2) {
+.fan > *:nth-child(4n + 2) {
   --card: var(--c2);
   --card-ink: var(--c2-ink);
 }
-:is(.slides > *, .fan > *):nth-child(4n + 3) {
+.fan > *:nth-child(4n + 3) {
   --card: var(--c3);
   --card-ink: var(--c3-ink);
 }
-:is(.slides > *, .fan > *):nth-child(4n + 4) {
+.fan > *:nth-child(4n + 4) {
   --card: var(--c4);
   --card-ink: var(--c4-ink);
 }
@@ -521,12 +521,6 @@ main {
   margin: 0 0 var(--s3);
 }
 
-.slides {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: var(--s2);
-}
-
 .slide {
   display: flex;
   flex-direction: column;
@@ -565,31 +559,6 @@ main {
   font-weight: 500;
 }
 
-.slides .slide {
-  animation: rise 550ms var(--ease-back) both;
-  transition:
-    transform 200ms var(--ease-back),
-    box-shadow 200ms var(--ease-out);
-}
-.slides .slide:hover {
-  transform: translateY(-4px) rotate(-1deg);
-  box-shadow: var(--shadow);
-}
-.slides .slide:nth-child(2) {
-  animation-delay: 60ms;
-}
-.slides .slide:nth-child(3) {
-  animation-delay: 120ms;
-}
-.slides .slide:nth-child(4) {
-  animation-delay: 180ms;
-}
-.slides .slide:nth-child(5) {
-  animation-delay: 240ms;
-}
-.slides .slide:nth-child(n + 6) {
-  animation-delay: 300ms;
-}
 @keyframes rise {
   from {
     opacity: 0;
@@ -820,41 +789,12 @@ main {
   }
 }
 
-details {
-  margin-top: var(--s3);
-}
-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.7rem 1.3rem;
-  border-radius: 999px;
-  background: var(--surface);
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-  transition: transform 200ms var(--ease-back);
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary::before {
-  content: '';
-  width: 0.6em;
-  height: 0.7em;
-  background: currentColor;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transition: rotate 200ms var(--ease-out);
-}
-details[open] > summary::before {
-  rotate: 90deg;
-}
-summary:hover {
-  transform: translateY(-2px);
-}
-
 .video {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
   gap: var(--s3);
   margin-top: var(--s2);
   padding: var(--s3);
@@ -862,13 +802,8 @@ summary:hover {
   background: var(--surface);
   animation: rise 350ms var(--ease-out) both;
 }
-@media (min-width: 900px) {
-  .video {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-  }
-}
 .video canvas {
+  flex: 0 1 auto;
   display: block;
   max-width: 100%;
   max-height: min(70vh, 560px);
@@ -876,11 +811,19 @@ summary:hover {
   height: auto;
   border-radius: var(--radius-m);
 }
+@media (max-width: 599px) {
+  .video canvas {
+    max-height: min(50vh, 560px);
+  }
+}
 
 .controls {
+  flex: 1 1 15rem;
   display: grid;
   gap: var(--s2);
   align-content: start;
+  /* A fixed width, so the panel doesn't resize when a busy label is shorter. */
+  width: 420px;
   max-width: 420px;
 }
 .field {
@@ -916,7 +859,7 @@ summary:hover {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1);
-  margin-top: var(--s1);
+  margin-bottom: var(--s1);
 }
 
 .button {
