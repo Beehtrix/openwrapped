@@ -186,10 +186,11 @@ test('the GitHub answer says only public activity counts and why commits can dif
   const answer = answerTo('How does the GitHub wrap work?').textContent
   expect(answer).toMatch(/only public activity/i)
   expect(answer).toMatch(/contribution graph/)
-  expect(answer).toMatch(/every fork or mirror/)
+  expect(answer).toMatch(/once per fork or mirror/)
+  expect(answer).toMatch(/each commit SHA once/)
   expect(answer).toMatch(/two lookups a minute/)
   expect(answer).toMatch(/tries again by itself, up to twice/)
-  expect(answer).toMatch(/latest 200/)
+  expect(answer).toMatch(/at most 200 hits/)
   expect(answer).toMatch(
     /only if it's in a repo you own, or in one you opened a pull request to in \d{4}\./,
   )

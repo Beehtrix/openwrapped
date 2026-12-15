@@ -92,6 +92,18 @@ test('with more commits than the sample holds, the sampled slides say how many t
   ])
 })
 
+test('a truncated unique-SHA sample marks the commits slide partial without inventing a higher total', () => {
+  const slides = githubSlides(activity({ truncated: true }))
+  expect(summary(slides)).toEqual([
+    ['Commits', 5, 'across at least 2 repos'],
+    ['Pull requests', 7, 'and 2 issues opened'],
+    ['Top repos', ['octo/site 4 of your latest 5 commits', 'octo/cli 1 of your latest 5 commits']],
+    ['Late-night commits', 1, 'Made between midnight and 4am, in your latest 5 commits'],
+    ['Busiest day', 'Wednesday, March 4', '3 commits, in your latest 5 commits'],
+    ['Longest streak', '3 days', 'of commits in a row, in your latest 5 commits'],
+  ])
+})
+
 test('the commits slide asks its question and late-night commits is a fun fact', () => {
   const slides = githubSlides(activity())
   expect(slides[0]).toMatchObject({ title: 'Commits', lead: 'How much did you ship?' })
@@ -184,8 +196,8 @@ const found = (...items: unknown[]) => ({
   items,
 })
 const user = found({ login: 'octocat', id: 583231, type: 'User', score: 1 })
-const commitItem = (date: string, repo = 'octocat/Hello-World') => ({
-  sha: '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d',
+const commitItem = (date: string, repo = 'octocat/Hello-World', sha = `sha:${repo}:${date}`) => ({
+  sha,
   commit: {
     author: { name: 'The Octocat', email: 'octocat@github.com', date },
     message: 'Merge pull request #6',
@@ -231,10 +243,15 @@ const handle = (raw: string) => {
   return h
 }
 
-const fullPage = (n = 100) =>
-  Array.from({ length: n }, (_, i) =>
-    commitItem(`2026-05-${String((i % 28) + 1).padStart(2, '0')}T12:00:00.000Z`),
-  )
+const fullPage = (count = 100, start = 0) =>
+  Array.from({ length: count }, (_, i) => {
+    const n = start + i
+    return commitItem(
+      `2026-05-${String((n % 28) + 1).padStart(2, '0')}T12:00:00.000Z`,
+      'octocat/Hello-World',
+      `c${String(n).padStart(39, '0')}`,
+    )
+  })
 
 type Page = { total: number; items: unknown[] } | { status: number }
 
@@ -317,10 +334,54 @@ test("commit times are read on the committer's clock, so a 1:30am commit anywher
   ])
 })
 
+test('fork and mirror hits for the same SHA count once for commits and top repos', async () => {
+  const sha = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'
+  const { get } = github([
+    {
+      total: 4,
+      items: [
+        commitItem('2026-03-02T10:00:00.000Z', 'octocat/Hello-World', sha),
+        commitItem('2026-03-02T10:00:00.000Z', 'mirror/Hello-World', sha),
+        commitItem('2026-03-03T11:00:00.000Z', 'octocat/cli', 'other-sha-0001'),
+        commitItem('2026-03-03T11:00:00.000Z', 'fork/cli', 'other-sha-0001'),
+      ],
+    },
+  ])
+  const slides = await fetchGithub(handle('octocat'), 2026, get)
+  expect(slides[0]).toMatchObject({ title: 'Commits', value: 2, detail: 'across 2 repos' })
+  expect(slides.find((s) => s.title === 'Top repos')).toMatchObject({
+    items: [
+      { label: 'octocat/Hello-World', count: 1 },
+      { label: 'octocat/cli', count: 1 },
+    ],
+    unit: 'commits',
+  })
+})
+
+test('an inflated search total from forks does not raise the commits slide above unique SHAs', async () => {
+  const sha = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  const { get } = github([
+    {
+      total: 1764883,
+      items: [
+        commitItem('2026-03-02T10:00:00.000Z', 'octocat/linux', sha),
+        commitItem('2026-03-02T10:00:00.000Z', 'mirror-a/linux', sha),
+        commitItem('2026-03-02T10:00:00.000Z', 'mirror-b/linux', sha),
+      ],
+    },
+  ])
+  const slides = await fetchGithub(handle('octocat'), 2026, get)
+  expect(slides[0]).toMatchObject({ title: 'Commits', value: 1, detail: 'across at least 1 repo' })
+  expect(slides.find((s) => s.title === 'Top repos')).toMatchObject({
+    items: [{ label: 'octocat/linux', count: 1 }],
+    unit: 'of your latest 1 commits',
+  })
+})
+
 test('commit pages ask only for the pages the total needs', async () => {
   const { get, calls } = github([
     { total: 150, items: fullPage() },
-    { total: 150, items: fullPage(50) },
+    { total: 150, items: fullPage(50, 100) },
   ])
   await fetchGithub(handle('octocat'), 2026, get)
   expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(2)
@@ -355,11 +416,14 @@ test('commit pages stop once the total is reached, without asking for an empty p
 })
 
 test('a heavy year reads at most two commit pages, five requests in all, and says the rest is sampled', async () => {
-  const page = { total: 1234, items: fullPage() }
-  const { get, calls } = github([page, page, page])
+  const { get, calls } = github([
+    { total: 1234, items: fullPage() },
+    { total: 1234, items: fullPage(100, 100) },
+    { total: 1234, items: fullPage(100, 200) },
+  ])
   const slides = await fetchGithub(handle('octocat'), 2026, get)
   expect(calls).toHaveLength(5)
-  expect(slides[0]).toMatchObject({ title: 'Commits', value: 1234 })
+  expect(slides[0]).toMatchObject({ title: 'Commits', value: 200 })
   expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({
     detail: 'Made between midnight and 4am, in your latest 200 commits',
   })
@@ -530,14 +594,24 @@ test.each([
   ],
   ['a commit page without items', user, { total_count: 3 }],
   [
+    'a commit without a sha',
+    user,
+    commitPage(1, [
+      {
+        commit: { author: { date: '2026-03-02T10:00:00Z' } },
+        repository: { full_name: 'a/b' },
+      },
+    ]),
+  ],
+  [
     'a commit without a date',
     user,
-    commitPage(1, [{ commit: { author: {} }, repository: { full_name: 'a/b' } }]),
+    commitPage(1, [{ sha: 'abc', commit: { author: {} }, repository: { full_name: 'a/b' } }]),
   ],
   [
     'a commit without a repository',
     user,
-    commitPage(1, [{ commit: { author: { date: '2026-03-02T10:00:00Z' } } }]),
+    commitPage(1, [{ sha: 'abc', commit: { author: { date: '2026-03-02T10:00:00Z' } } }]),
   ],
   ['a negative total', user, commitPage(-1, [])],
   ['a fractional total', user, commitPage(1.5, [])],

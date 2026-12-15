@@ -10,6 +10,8 @@ export type Activity = {
   pulledTo: string[]
   pulls: number
   issues: number
+  /** True when commit search had more hits than the pages we kept (after deduping SHAs). */
+  truncated?: boolean
 }
 
 const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
@@ -21,6 +23,7 @@ export function githubSlides({
   pulledTo,
   pulls,
   issues,
+  truncated,
 }: Activity): Slide[] {
   // GitHub credits a commit to the account that owns its author email, so strangers who commit with an email copied from a tutorial show up in that account's search.
   // shortcut: the filter also drops commits pushed straight to an org repo the user opened no pull request to this year. Match on more than owner and PRs if users miss them.
@@ -30,7 +33,7 @@ export function githubSlides({
   const mine = sample.filter((c) => isMine(c.repo))
   const dates = mine.map((c) => c.wallClock)
   // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 200 commits. Add pages or a token if heavy users want exact figures.
-  const partial = sample.length < commits
+  const partial = Boolean(truncated) || sample.length < commits
   const dropped = mine.length < sample.length
   const total = dropped ? mine.length : commits
   const note = partial ? `, in your latest ${mine.length} commits` : ''
@@ -112,14 +115,17 @@ function totalCount(body: unknown) {
   throw unreadable()
 }
 
-function commitOf(item: unknown): Activity['sample'][number] {
+type CommitHit = Activity['sample'][number] & { sha: string }
+
+function commitOf(item: unknown): CommitHit {
+  const sha = isRecord(item) && typeof item.sha === 'string' ? item.sha : ''
   const author = isRecord(item) && isRecord(item.commit) ? item.commit.author : undefined
   const date = isRecord(author) && typeof author.date === 'string' ? author.date : ''
   const clock = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.exec(date)?.[0]
   const repo = isRecord(item) && isRecord(item.repository) ? item.repository.full_name : undefined
   const wallClock = new Date(clock ?? NaN)
-  if (Number.isNaN(wallClock.getTime()) || typeof repo !== 'string') throw unreadable()
-  return { wallClock, repo }
+  if (!sha || Number.isNaN(wallClock.getTime()) || typeof repo !== 'string') throw unreadable()
+  return { sha, wallClock, repo }
 }
 
 function repoOf(item: unknown) {
@@ -137,6 +143,18 @@ function itemsOf(body: unknown) {
 
 function commitPage(body: unknown) {
   return { total: totalCount(body), commits: itemsOf(body).map(commitOf) }
+}
+
+/** One entry per commit SHA so forks and mirrors of the same commit are not counted again. */
+function uniqueBySha(commits: CommitHit[]): Activity['sample'] {
+  const seen = new Set<string>()
+  const sample: Activity['sample'] = []
+  for (const { sha, wallClock, repo } of commits) {
+    if (seen.has(sha)) continue
+    seen.add(sha)
+    sample.push({ wallClock, repo })
+  }
+  return sample
 }
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
@@ -200,7 +218,10 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     const later = await Promise.all(
       Array.from({ length: pages - 1 }, (_, i) => searchCommits(i + 2)),
     )
-    return { total: first.total, sample: [first, ...later].flatMap((page) => page.commits) }
+    const hits = [first, ...later].flatMap((page) => page.commits)
+    // total_count counts every fork/mirror hit; the slide uses unique SHAs from the pages we got.
+    const sample = uniqueBySha(hits)
+    return { sample, truncated: hits.length < first.total }
   }
   const searchIssues = (type: 'pr' | 'issue', perPage: number) =>
     json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=${perPage}`)
@@ -211,12 +232,12 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     return { pulls: totalCount(body), pulledTo: itemsOf(body).map(repoOf) }
   }
 
-  const [{ total, sample }, { pulls, pulledTo }, issues] = await Promise.all([
+  const [{ sample, truncated }, { pulls, pulledTo }, issues] = await Promise.all([
     commits(),
     pullRequests(),
     searchIssues('issue', 1).then(totalCount),
   ])
-  return githubSlides({ login, commits: total, sample, pulledTo, pulls, issues })
+  return githubSlides({ login, commits: sample.length, sample, pulledTo, pulls, issues, truncated })
 }
 
 const looked = new Map<string, Slide[]>()

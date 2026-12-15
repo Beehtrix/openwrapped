@@ -109,10 +109,11 @@ const faq = (analyticsOn: boolean): Answer[] => [
         </p>
         <p>
           Commits come from GitHub's commit search. It looks only at the default branch of each
-          public repository. It also counts a commit again in every fork or mirror that has a copy.
-          So your count can be lower or higher than the contribution graph on your profile, and
-          sometimes far higher. If you made more than 200 commits in the year, the top repos and the
-          cards about when you committed use your latest 200.
+          public repository. Search lists a commit once per fork or mirror that has a copy, so we
+          count each commit SHA once from the pages we fetch. Your count can still differ from the
+          contribution graph on your profile. If there are more than 200 search hits in the year,
+          the top repos and the cards about when you committed use your latest pages (at most 200
+          hits).
         </p>
         <p>
           GitHub also credits you with any commit made under your email address, even one a stranger
